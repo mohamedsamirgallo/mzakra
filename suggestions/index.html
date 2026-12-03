@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ابعتلي اقتراحك</title>
+<style>
+:root{--bg1:#eaf4f0;--bg2:#f7f3ec;--ink:#1d2b27;--mut:#5b6b66;--card:#ffffff;--acc:#2f8f83;--acc-d:#256d63;--err:#c0392b;--b:#d8e2de}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,"Noto Sans Arabic",sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px}
+.card{background:var(--card);border:1px solid var(--b);border-radius:18px;box-shadow:0 6px 24px rgba(30,60,50,.08);max-width:520px;width:100%;padding:26px 22px}
+h1{margin:0 0 4px;font-size:22px}
+.intro{margin:0 0 18px;color:var(--mut);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+input,textarea{width:100%;border:1.5px solid var(--b);border-radius:12px;padding:11px 12px;font:inherit;color:var(--ink);background:#fbfdfc}
+input:focus,textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+textarea{resize:vertical;min-height:130px}
+.count{text-align:left;color:var(--mut);font-size:12px;margin-top:4px}
+.btn{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;color:#fff;background:var(--acc);cursor:pointer}
+.btn:hover{background:var(--acc-d)}
+.btn:disabled{opacity:.6;cursor:default}
+.note{margin:14px 0 0;color:var(--mut);font-size:13px;text-align:center}
+.err{color:var(--err);font-size:13px;margin:10px 0 0}
+.ok{font-size:16px;margin:20px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>💬 ابعتلي اقتراحك</h1>
+<p class="intro">اكتب اقتراحك ونحطه في التطبيق</p>
+<form id="f">
+<label for="nm">اسم الطالب *</label>
+<input id="nm" type="text" required minlength="2" maxlength="100" autocomplete="name" placeholder="اكتب اسمك">
+<label for="tx">اكتب اقتراحك</label>
+<textarea id="tx" dir="auto" rows="6" maxlength="1500" placeholder="اكتب اقتراحك ونحطه في التطبيق"></textarea>
+<div class="count" dir="ltr"><span id="ct">0</span> / 1500</div>
+<p id="er" class="err hidden">معرفتش أبعت دلوقتي. جرب تاني بعد شوية.</p>
+<button id="sb" class="btn" type="submit">ابعت</button>
+</form>
+<div id="dn" class="hidden">
+<p class="ok">شكرا ليك، اقتراحك وصل ✅</p>
+<button id="ag" class="btn" type="button">ابعت اقتراح تاني</button>
+</div>
+<p class="note">الاقتراح بيوصل لصاحب الصفحة بس.</p>
+</div>
+<script>
+var KEY='9f727089-001e-481d-9dea-30eda3c90e29';
+var f=document.getElementById('f'),tx=document.getElementById('tx'),nm=document.getElementById('nm'),
+sb=document.getElementById('sb'),er=document.getElementById('er'),dn=document.getElementById('dn'),
+ct=document.getElementById('ct'),ag=document.getElementById('ag');
+tx.addEventListener('input',function(){ct.textContent=tx.value.length});
+ag.addEventListener('click',function(){dn.classList.add('hidden');f.classList.remove('hidden')});
+f.addEventListener('submit',function(e){
+e.preventDefault();er.classList.add('hidden');
+var n=nm.value.trim(),t=tx.value.trim();
+if(n.length<2||t.length<3)return;
+sb.disabled=true;sb.textContent='بيتبعت...';
+fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+body:JSON.stringify({access_key:KEY,subject:'اقتراح جديد من '+n,from_name:'صفحة الاقتراحات',message:'الاسم: '+n+'\n\nالاقتراح: '+t})})
+.then(function(r){return r.json().then(function(d){if(r.ok&&d.success){f.classList.add('hidden');tx.value='';ct.textContent='0';dn.classList.remove('hidden')}else throw 0})})
+.catch(function(){er.classList.remove('hidden')})
+.finally(function(){sb.disabled=false;sb.textContent='ابعت'});
+});
+</script>
+</body>
+</html>
