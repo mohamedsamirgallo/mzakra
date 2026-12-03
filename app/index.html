@@ -4196,7 +4196,7 @@ function scheduleReminder(){try{if(window.Android){var best=null;SUBJECTS.forEac
 function askNotif(){try{if(window.Android)Android.requestNotifPermission()}catch(e){}}
 var view="home",ctx={};var A=document.getElementById("app");
 function go(v,c){view=v;ctx=c||{};render();window.scrollTo(0,0)}
-function topHtml(){return '<div class="top"><span class="tb"><button class="aboutb" data-a="theme" aria-label="الوضع الليلي">'+(document.body.classList.contains("dark")?"☀️":"🌙")+'</button><button class="aboutb" data-a="go" data-x="aboutme" aria-label="عني">👤</button></span><span class="tr"><button class="aboutb" data-a="go" data-x="salah" aria-label="مواعيد الصلاة">🕌</button></span><div>صلي على النبي</div><div>سبحان الله والحمد لله ولا إله إلا الله والله أكبر</div></div>'}
+function topHtml(){return '<div class="top"><span class="tb"><button class="aboutb" data-a="theme" aria-label="الوضع الليلي">'+(document.body.classList.contains("dark")?"☀️":"🌙")+'</button><button class="aboutb" data-a="go" data-x="aboutme" aria-label="عني">👤</button></span><span class="tr"><button class="aboutb" data-a="go" data-x="salah" aria-label="مواعيد الصلاة">🕌</button>'+(window.__sbIn&&window.__sbIn()?'<button class="aboutb" data-a="lgq" aria-label="تسجيل الخروج">🚪</button>':'')+'</span><div>صلي على النبي</div><div>سبحان الله والحمد لله ولا إله إلا الله والله أكبر</div></div>'}
 function nav(){var t=[["home","🏠","الرئيسية"],["study","📚","مذاكرة"],["mist","🛠️","أخطائي"],["me","📈","تقدمي"]];return '<div class="nav">'+t.map(function(x){return '<button class="'+(view===x[0]?"on":"")+'" data-a="go" data-x="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("")+'</div>'}
 function render(){var h=topHtml();
  if(!S.name){h+='<div class="card"><h1>🎓 مذاكرة</h1><p>اكتب اسمك عشان نبدأ.</p><input id="nm" maxlength="24" placeholder="اسمك"><button class="btn" data-a="reg">يلا نبدأ</button></div>';A.innerHTML=h;return}
@@ -5199,6 +5199,13 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&SB)
       }).catch(function(){msg("مفيش إنترنت. جرب تاني")})
     };
     ACT.aclogout=function(){SB=null;sbSave();ACC.mode="login";ACC.msg="";render()};
+    window.__sbIn=function(){return !!SB};
+    function lgClose(){var o=document.getElementById("lgov");if(o)o.remove()}
+    ACT.lgq=function(){lgClose();var o=document.createElement("div");o.id="lgov";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px";
+      o.innerHTML='<div class="card" style="max-width:340px;width:100%;text-align:center;margin:0"><h2 style="margin:6px 0 14px">هل تريد الخروج من الحساب؟</h2><div class="row" style="justify-content:center;gap:10px"><button class="btn" data-a="lgyes">نعم</button><button class="btn alt" data-a="lgno">لا</button></div></div>';document.body.appendChild(o)};
+    ACT.lgno=function(){lgClose()};
+    ACT.lgyes=function(){lgClose();var t=SB&&SB.at;try{if(t)raw("/auth/v1/logout","POST",null,t).catch(function(){})}catch(e){}
+      SB=null;sbSave();APR.ok=null;APR.banned=false;ACC.mode="login";ACC.msg="";document.body.classList.remove("wall");try{view="acct"}catch(e){}render()};
   var X={ann:[],poll:null,board:[],last:0,ld:0,pinging:false,sig:""};
   function xvc(){try{return (window.Android&&Android.versionCode)?Android.versionCode():0}catch(e){return 0}}
   function xday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
