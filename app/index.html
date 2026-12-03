@@ -4242,7 +4242,7 @@ function monsHtml(){var h='<div class="card"><h2>🐾 وحوشك</h2><p>كل م�
 V.mon=function(){var sb=SUBJECTS.filter(function(x){return x.id===ctx.sid})[0],m=mon(sb.id),md=moodOf(m),st=stageOf(m.fed),nxt=[10,30,60,60][st],lo=[0,10,30,60][st],pc=st===3?100:Math.round((m.fed-lo)*100/(nxt-lo));
  var h='<div class="card">'+monSVG(m,230,md)+'<h1 style="text-align:center">'+esc(m.name)+'</h1><p style="text-align:center">'+STAGE_NAMES[st]+' · '+MOOD_TXT[md]+'</p><div class="bar"><i style="width:'+pc+'%"></i></div><p style="text-align:center">'+(st===3?'وصل لأعلى مرحلة!':'غذّاه '+(nxt-m.fed)+' إجابة صح كمان عشان يكبر')+' · '+m.fed+' وجبة</p><button class="btn" data-a="quiz" data-x="'+sb.id+'">🍪 أطعمه (أسئلة '+esc(sb.name)+')</button></div>';
  h+='<div class="card"><h2>اسمه</h2><input value="'+esc(m.name)+'" maxlength="14" data-i="mname" data-x="'+sb.id+'"><h2 style="margin-top:12px">لونه</h2><div>'+COLORS.map(function(c,i){return '<button class="sw'+(m.color===i?' on':'')+'" style="background:'+c[0]+'" data-a="mcolor" data-x="'+sb.id+'" data-y="'+i+'"></button>'}).join("")+'</div><h2 style="margin-top:12px">شكله</h2><div class="grid">'+SHAPES.map(function(x){return '<button class="btn sm '+(m.shape===x[0]?'':'alt')+'" data-a="mshape" data-x="'+sb.id+'" data-y="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div></div>';return h};
-function openUrl(u){try{if(window.Android&&Android.openUrl){Android.openUrl(u);return}}catch(e){}window.open(u,'_blank')}
+function openUrl(u){try{if(window.Android&&Android.openUrl){return Android.openUrl(u)!==false}}catch(e){}try{window.open(u,'_blank')}catch(e2){}return false}
 function saveExam(){var d=+document.getElementById('ex_d').value,m=+document.getElementById('ex_m').value,y=+document.getElementById('ex_y').value,t=new Date(y,m-1,d);if(t.getMonth()!==m-1){alert('التاريخ ده مش موجود، اختار يوم تاني');return}S.examDate=y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d;save();render()}
 function setMon(sid,k,v){mon(sid)[k]=v;save();render()}
 
@@ -4811,7 +4811,7 @@ var _st=V.study;V.study=function(){return _st().replace('<button class="btn sm a
       var b=document.createElement("button");
       b.textContent="\u062D\u062F\u0651\u062B";
       b.style.cssText="border:0;border-radius:11px;background:#050a2b;color:#fff;padding:8px 15px;font-weight:700;font-size:13px;font-family:inherit";
-      b.onclick=function(){ try{ openUrl(APK_URL) }catch(e){} };
+      b.onclick=function(){ var s=false; try{ s=!!(window.Android&&Android.downloadApk&&Android.downloadApk(APK_URL)); }catch(e){} if(!s){ try{ openUrl(APK_URL) }catch(e2){} } };
       d.appendChild(b);
       A.insertBefore(d, A.firstChild);
     }catch(e){}
@@ -4825,9 +4825,21 @@ var _st=V.study;V.study=function(){return _st().replace('<button class="btn sm a
       if(!ex){
         ex=document.createElement("div");ex.id="minblock";
         ex.style.cssText="position:fixed;left:0;right:0;top:0;bottom:0;z-index:99999;background:#0f1c24;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center";
-        ex.innerHTML='<div style="max-width:340px;background:#fff;border-radius:18px;padding:26px 20px;color:#1b2b33"><div style="font-size:34px;margin-bottom:8px">🔄</div><div style="font-size:19px;font-weight:800;margin-bottom:8px">لازم تحدّث التطبيق</div><div style="font-size:14.5px;line-height:1.9;color:#546570">النسخة دي قديمة ومبقتش مدعومة.<br>حدّث لأحدث نسخة عشان تكمل استخدام التطبيق.</div><button id="minupd" style="margin-top:14px;border:0;border-radius:12px;background:#2f8f83;color:#fff;padding:13px;width:100%;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer">حدّث دلوقتي</button></div>';
+        ex.innerHTML='<div style="max-width:340px;background:#fff;border-radius:18px;padding:24px 20px;color:#1b2b33;max-height:100%;overflow-y:auto">'
+        +'<div style="font-size:34px;margin-bottom:6px">🔄</div>'
+        +'<div style="font-size:19px;font-weight:800;margin-bottom:6px">نسختك التجريبية خلصت.</div>'
+        +'<div style="font-size:14px;line-height:1.8;color:#546570">لو محتاج الأبلكيشن عشان تذاكر، كلم دكتور محمد سمير يديك نسخة مجانية للأبلكيشن.</div>'
+        +'<button id="minwa" style="margin-top:12px;border:0;border-radius:12px;background:#25D366;color:#fff;padding:12px;width:100%;font-size:15.5px;font-weight:800;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-1.7-.8-2.8-1.5-3.9-3.4-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200z"/></svg>الدعم</button>'
+        +'<div id="minerr" style="display:none;margin-top:8px;font-size:12.5px;color:#b3261e;line-height:1.7"></div>'
+                +'</div>';
         document.body.appendChild(ex);
-        document.getElementById("minupd").onclick=function(){try{openUrl(APK_URL)}catch(e){}};
+        var setProg=function(t){var pp=document.getElementById("minprog");if(pp){pp.style.display=t?"block":"none";pp.textContent=t||""}};
+        var setErr=function(t){var pp=document.getElementById("minerr");if(pp){pp.style.display=t?"block":"none";pp.textContent=t||""}};
+        document.getElementById("minwa").onclick=function(){
+          var ok=false; try{ ok=openUrl("https://wa.me/201028782439")!==false; }catch(e){}
+          if(!ok) setErr("واتساب مش راضي يفتح. كلم دكتور محمد سمير على الرقم 201028782439+");
+        };
+
       }
       return true;
     }catch(e){return false}
@@ -4860,6 +4872,12 @@ var _st=V.study;V.study=function(){return _st().replace('<button class="btn sm a
     setTimeout(fail, 45000);
   }
   window.__natres=function(v,m,u){ v=+v; if(m) MINV=+m; if(u&&typeof u==="string"&&u.indexOf("http")===0) APK_URL=u; if(enforceMin()) return; if(v>0) window.__upd(v); if(window.__curFin) window.__curFin(v); };
+  window.__dlprog=function(pct,st){
+    var pr=document.getElementById("minprog"); if(!pr) return;
+    if(st==="dl"){ pr.style.display="block"; pr.textContent="بيتحمّل التحديث… "+pct+"%"; }
+    else if(st==="ok"){ pr.style.display="block"; pr.textContent="التحميل خلص ✅ لو شاشة التثبيت مفتحتش، اسحب الإشعارات وافتح إشعار اكتمال التحميل."; }
+    else { pr.style.display="none"; var er=document.getElementById("minerr"); if(er){ er.style.display="block"; er.textContent="التحميل وقف ("+st+"). جرّب زرار المتصفح أو انسخ اللينك اللي تحت."; } }
+  };
   window.__chk=doCheck;
   try{ ACT.chk=function(){ doCheck(true) }; }catch(e){}
   if(typeof render==="function"){ var _r=render; window.render=function(){ var x=_r.apply(null,arguments); build(); return x; }; }
@@ -5138,7 +5156,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&SB)
   ACT.acsignup=function(){keep();var e=ACC.email.toLowerCase(),w=document.getElementById("ac_w").value,n=val("ac_n"),p=val("ac_p");
     p=p.replace(/[\s\-()]/g,"");if(!e||w.length<8)return say("اكتب إيميل وكلمة سر 8 حروف أو أرقام على الأقل");if(!n||n.length<2)return say("اكتب اسمك");if(!/^\+?[0-9]{9,15}$/.test(p))return say("اكتب رقم تليفون صحيح (أرقام بس، مثال 01012345678)");
     if(n&&!S.name){S.name=n;save()}
-    busy(function(){raw("/auth/v1/signup","POST",{email:e,password:w,data:{name:n||S.name||"",phone:p}}).then(function(r){
+    busy(function(){raw("/auth/v1/signup","POST",{email:e,password:w,data:{name:n||S.name||"",phone:p,sg:75}}).then(function(r){
       if(r.ok&&r.j&&r.j.access_token){setSess(r.j);finishLogin()}
       else if(r.ok&&r.j&&Array.isArray(r.j.identities)&&!r.j.identities.length){ACC.mode="login";say("الإيميل ده متسجل قبل كده. سجّل دخول، أو اضغط «نسيت كلمة السر» لو مش فاكرها",true)}
       else if(r.ok){ACC.mode="verify";say("بعتنا كود على إيميلك. اكتبه هنا",true)}
