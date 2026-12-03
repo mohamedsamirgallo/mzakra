@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شكوى أو اقتراح</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1c24">
+<style>
+html,body{margin:0;min-height:100%}
+body{background:#0f1c24;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.c{max-width:380px;width:100%;background:#fff;border-radius:18px;padding:22px 18px;color:#1b2b33;text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+p{font-size:14px;line-height:1.8;color:#546570;margin:0 0 12px}
+input,textarea{width:100%;box-sizing:border-box;border:1px solid #cfd9dd;border-radius:12px;padding:11px;font:inherit;font-size:15px;margin-bottom:10px;direction:rtl}
+textarea{min-height:120px;resize:vertical}
+button{width:100%;border:0;border-radius:12px;background:#2f8f83;color:#fff;padding:12px;font-size:16px;font-weight:800;font-family:inherit}
+button[disabled]{opacity:.6}
+#m{display:none;margin-bottom:10px;padding:9px;border-radius:10px;font-size:14px;background:#fdecea;color:#a23b32}
+#m.ok{background:#e4f5ee;color:#1d6b4f}
+</style>
+</head>
+<body>
+<div class="c" id="f">
+<h1>📨 شكوى أو اقتراح</h1>
+<p>اكتب اسمك ورسالتك وهتوصل للإدارة.</p>
+<div id="m"></div>
+<input id="n" placeholder="الاسم" maxlength="80" autocomplete="name">
+<textarea id="t" placeholder="رسالتك…" maxlength="2000"></textarea>
+<button id="b">إرسال</button>
+</div>
+<script>
+var U="https://fszbnbsfhofanooaactc.supabase.co",K="sb_publishable_FGgk_WZUUCFyNlW15QnCIA_HLpYOpwP";
+var m=document.getElementById("m"),b=document.getElementById("b");
+function say(t,ok){m.textContent=t;m.className=ok?"ok":"";m.style.display="block"}
+b.onclick=function(){
+  var n=document.getElementById("n").value.trim(),t=document.getElementById("t").value.trim();
+  if(n.length<2)return say("اكتب اسمك");
+  if(t.length<3)return say("اكتب رسالتك");
+  b.disabled=true;say("بيتبعت…",true);
+  fetch(U+"/rest/v1/rpc/submit_public_suggestion",{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_name:n,p_message:t})})
+  .then(function(r){return r.json().catch(function(){return null})})
+  .then(function(j){
+    b.disabled=false;
+    if(j&&j.ok){document.getElementById("f").innerHTML='<div style="font-size:34px">✅</div><h1>وصلت للإدارة</h1><p>شكراً ليك.</p>';return}
+    var e=j&&j.err;say(e==="limit"?"بعتّ رسائل كتير، جرّب بعد شوية":e==="bad_message"?"الرسالة قصيرة أو طويلة أوي":"حصلت مشكلة، جرب تاني")
+  }).catch(function(){b.disabled=false;say("مفيش إنترنت. جرب تاني")});
+};
+</script>
+</body>
+</html>
