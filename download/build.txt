@@ -1,0 +1,8 @@
+build: study-app-v79-test.apk
+versionCode: 79
+versionName: 79.0
+package: com.mohamed.studyapp
+sha256: 4744506265f5573037993e257da21b2635f5dc60e3eb78e9b1e42ad6219c59ec
+size: 35738339 bytes
+built: 2026-12-04
+notes: trial build - settings screen, name edit, six themes (three locked), prayer times with exact Tanta coordinates and Asr rounded up to match Aladhan method 5. Audio 16 kbps mono Opus.
