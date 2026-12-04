@@ -1,8 +1,8 @@
-build: study-app-v90.apk (lean)
-versionCode: 90
-versionName: 90.0
+build: study-app-v91.apk (lean)
+versionCode: 91
+versionName: 91.0
 package: com.mohamed.studyapp
-sha256: cae2f4842a7478da7649ec30074f4e191b10b9530df5955054e61909a35f93ff
+sha256: 33c1a7df5889942d43bd120593100b79e651dccca518581e609b629e4c600bed
 size: 35740286 bytes
 built: 2026-12-04
-notes: redesign (night glass and day modes with a toggle button, new home, subjects grid, subject page with review-mistakes and last-7-days), dua removed, one-time intro, instant sync when internet returns, 3-tab nav. Lean manifest: INTERNET and POST_NOTIFICATIONS only. Signed with the app key (cdf29bde...a997).
+notes: fixes the update and download link (the fallback pointed to a missing page). Same app as v90 otherwise. Signed with the app key (cdf29bde...a997).
