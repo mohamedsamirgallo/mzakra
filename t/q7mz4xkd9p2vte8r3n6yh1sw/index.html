@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مذاكرة</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0f1c24">
+<style>
+html,body{margin:0;height:100%}
+body{background:#0f1c24;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.c{max-width:340px;width:100%;background:#fff;border-radius:18px;padding:24px 20px;color:#1b2b33}
+input{width:100%;box-sizing:border-box;border:1.5px solid #cfdadf;border-radius:12px;padding:12px;font-size:16px;text-align:center;direction:ltr;font-family:inherit;outline:none;margin-top:18px}
+input:focus{border-color:#2f8f83}
+button{margin-top:10px;width:100%;border:0;border-radius:12px;background:#2f8f83;color:#fff;padding:12px;font-size:16px;font-weight:800;font-family:inherit}
+button:disabled{opacity:.6}
+#m{min-height:20px;margin-top:10px;font-size:13.5px;color:#c0392b}
+</style>
+</head>
+<body>
+<form class="c" id="f" autocomplete="off">
+<div style="font-size:34px;margin-bottom:6px">🔒</div>
+<div style="font-size:19px;font-weight:800;margin-bottom:6px">معاينة خاصة</div>
+<div style="font-size:14px;line-height:1.8;color:#546570">اكتب الباسورد عشان تفتح المعاينة</div>
+<input id="p" type="password" placeholder="الباسورد" autocomplete="current-password">
+<button id="b" type="submit">دخول</button>
+<div id="m"></div>
+</form>
+<script>
+(function(){
+var URL_ENC='content.enc', BASE='./', SK='mzk_test_key_v1';
+var f=document.getElementById('f'),p=document.getElementById('p'),b=document.getElementById('b'),m=document.getElementById('m'),enc=null;
+function load(){return enc?Promise.resolve(enc):fetch(URL_ENC,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('net');return r.arrayBuffer()}).then(function(x){enc=new Uint8Array(x);return enc})}
+function run(key,d){
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28)).then(function(pt){
+    return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+  }).then(function(html){
+    html=html.replace(/<head>/i,function(){return '<head><base href="'+BASE+'">'});
+    document.open();document.write(html);document.close();
+    try{localStorage.setItem(SK,JSON.stringify({k:Array.prototype.slice.call(new Uint8Array(d.slice(0,16)))}))}catch(x){}
+  })
+}
+function derive(pw,salt){
+  return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(k){
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},true,['decrypt'])})
+}
+function show(t){m.textContent=t;b.disabled=false}
+f.addEventListener('submit',function(e){
+  e.preventDefault();var pw=p.value;if(!pw)return;
+  b.disabled=true;m.style.color='#546570';m.textContent='لحظة...';
+  load().then(function(d){
+    return derive(pw,d.slice(0,16)).then(function(key){
+      return run(key,d).catch(function(){m.style.color='#c0392b';show('الباسورد غلط')})
+    })
+  }).catch(function(){m.style.color='#c0392b';show('مفيش اتصال، جرب تاني')});
+});
+})();
+</script>
+</body>
+</html>
