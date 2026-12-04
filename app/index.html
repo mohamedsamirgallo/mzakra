@@ -4821,12 +4821,19 @@ var _st=V.study;V.study=function(){return _st().replace('<button class="btn sm a
       if(!UPD) return;
       var d=document.createElement("div"); d.id="updbar";
       d.style.cssText="margin:0 0 10px;padding:11px 12px;border-radius:16px;background:linear-gradient(135deg,#2f8f83,#7fc8bd 55%,#f6c453);color:#04202b;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)";
-      d.innerHTML='<span style="flex:1;line-height:1.5">\uD83D\uDD04 \u0646\u0632\u0644\u062A \u0646\u0633\u062E\u0629 \u062C\u062F\u064A\u062F\u0629 v'+UPD+' \u0645\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642</span>';
+      d.innerHTML='<span id="updmsg" style="flex:1;line-height:1.5">\uD83D\uDD04 \u0646\u0632\u0644\u062A \u0646\u0633\u062E\u0629 \u062C\u062F\u064A\u062F\u0629 v'+UPD+' \u0645\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642</span>';
       var b=document.createElement("button");
       b.textContent="\u062D\u062F\u0651\u062B";
       b.style.cssText="border:0;border-radius:11px;background:#050a2b;color:#fff;padding:8px 15px;font-weight:700;font-size:13px;font-family:inherit";
-      b.onclick=function(){ var s=false; try{ s=!!(window.Android&&Android.downloadApk&&Android.downloadApk(APK_URL)); }catch(e){} if(!s){ try{ openUrl(APK_URL) }catch(e2){} } };
+      b.id="updgo";
+      b.onclick=function(){ var DS=window.__dls||(window.__dls={t:"",busy:0,tm:0}); DS.busy=1; window.__dlbrowser(); };
       d.appendChild(b);
+      var b2=document.createElement("button");
+      b2.textContent="\u0645\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D";
+      b2.style.cssText="border:0;border-radius:11px;background:rgba(255,255,255,.55);color:#04202b;padding:8px 10px;font-weight:700;font-size:12.5px;font-family:inherit";
+      b2.onclick=function(){ try{ openUrl(APK_URL) }catch(e){} };
+      d.appendChild(b2);
+      if(window.__dls&&window.__dls.t){ var mm0=d.querySelector("#updmsg"); if(mm0) mm0.textContent=window.__dls.t; }
       A.insertBefore(d, A.firstChild);
     }catch(e){}
   }
@@ -4886,7 +4893,16 @@ var _st=V.study;V.study=function(){return _st().replace('<button class="btn sm a
     setTimeout(fail, 45000);
   }
   window.__natres=function(v,m,u){ v=+v; if(m) MINV=+m; if(u&&typeof u==="string"&&u.indexOf("http")===0) APK_URL=u; if(enforceMin()) return; if(v>0) window.__upd(v); if(window.__curFin) window.__curFin(v); };
+  window.__dlshow=function(){ try{ var m=document.getElementById("updmsg"); var D=window.__dls; if(m&&D&&D.t) m.textContent=D.t; }catch(e){} };
+  window.__dlbrowser=function(){ var D=window.__dls||(window.__dls={t:"",busy:0,tm:0}); clearTimeout(D.tm); D.busy=0; D.got=0;
+    D.t="\u0641\u062A\u062D\u0646\u0627\u0644\u0643 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0639\u0634\u0627\u0646 \u062A\u062D\u0645\u0651\u0644 \u0627\u0644\u062A\u062D\u062F\u064A\u062B"; window.__dlshow();
+    try{ openUrl(APK_URL) }catch(e){} };
   window.__dlprog=function(pct,st){
+    var D=window.__dls||(window.__dls={t:"",busy:0,tm:0}); D.got=1;
+    if(st==="dl"){ D.busy=1; D.t="\u0628\u064A\u062A\u062D\u0645\u0651\u0644 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u2026 "+pct+"%"; window.__dlshow(); }
+    else if(st==="ok"){ clearTimeout(D.tm); D.busy=0; D.t="\u0627\u0644\u062A\u062D\u0645\u064A\u0644 \u062E\u0644\u0635 \u2705 \u0647\u064A\u0641\u062A\u062D\u0644\u0643 \u0627\u0644\u062A\u062B\u0628\u064A\u062A. \u0644\u0648 \u0645\u0641\u062A\u062D\u0634 \u0627\u0641\u062A\u062D \u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u062A\u062D\u0645\u064A\u0644"; window.__dlshow(); }
+    else if(st==="browser"){ clearTimeout(D.tm); D.busy=0; D.t="\u0641\u062A\u062D\u0646\u0627\u0644\u0643 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0639\u0634\u0627\u0646 \u062A\u062D\u0645\u0651\u0644 \u0627\u0644\u062A\u062D\u062F\u064A\u062B"; window.__dlshow(); }
+    else { clearTimeout(D.tm); D.busy=0; D.t="\u0627\u0644\u062A\u062D\u0645\u064A\u0644 \u0645\u0646 \u062C\u0648\u0647 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0648\u0642\u0641. \u0641\u062A\u062D\u0646\u0627\u0644\u0643 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062A\u062D\u0645\u0651\u0644 \u0645\u0646\u0647"; window.__dlshow(); }
     var pr=document.getElementById("minprog"); if(!pr) return;
     if(st==="dl"){ pr.style.display="block"; pr.textContent="بيتحمّل التحديث… "+pct+"%"; }
     else if(st==="ok"){ pr.style.display="block"; pr.textContent="التحميل خلص ✅ لو شاشة التثبيت مفتحتش، اسحب الإشعارات وافتح إشعار اكتمال التحميل."; }
@@ -5261,7 +5277,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&SB)
     var sec='<button class="btn alt" data-a="go" data-x="acct" style="width:100%;margin:10px 0;font-weight:bold">'+b+'</button>';
     return k<0?h:h.slice(0,k)+sec+h.slice(k);
   };
-  window.getSB=function(){return SB};window.apiX=api;
+  window.getSB=function(){return SB};window.apiX=api;window.freshX=fresh;
 })();
 </script>
 <script>/*ICONS*/(function(){
@@ -5445,3 +5461,66 @@ try{if(localStorage.getItem("study.dark")==="1"){document.body.classList.add("da
 
 
 })();</script>
+
+<script>/*SAY88*/(function(){if(window.say)return;var t;window.say=function(m){try{var d=document.getElementById("__toast");if(!d){d=document.createElement("div");d.id="__toast";d.setAttribute("style","position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:86%;background:#222;color:#fff;padding:10px 16px;border-radius:12px;font:14px/1.5 inherit;z-index:99999;text-align:center;direction:rtl");document.body.appendChild(d)}d.textContent=m;d.style.display="block";clearTimeout(t);t=setTimeout(function(){d.style.display="none"},2600)}catch(e){}}})();</script>
+<script>/*ASK88*/(function(){
+var URL="https://script.google.com/macros/s/AKfycbw1nIddVNuOG67geFG9KwIg2sV7YigjNu4wmIzx5RCRlDqWfkANrtE8IZBt6vq5Mosw/exec";
+var ASK={msgs:[],busy:0,left:null,lock:"",hist:[],draft:""};
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function loggedIn(){try{return !!(window.getSB&&window.getSB())}catch(e){return false}}
+function scrollBox(){setTimeout(function(){var b=document.getElementById("askbox");if(b)b.scrollTop=b.scrollHeight},40)}
+var st=document.createElement("style");st.textContent=".bub.err{background:#fdeceb;color:#8a2c26;border:1px solid #f1c4c0;align-self:flex-start}.bub.wait{background:var(--glass);border:1px solid var(--line);align-self:flex-start;color:var(--mut)}.askrule{font-size:13px;font-weight:800;color:var(--b);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:7px 10px;text-align:center;margin-bottom:10px}.askleft{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}.chatrow input:disabled{opacity:.55}.askhint{font-size:12.5px;color:var(--mut);margin-bottom:10px}.dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mut);margin:0 2px;animation:askd 1s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes askd{0%,80%,100%{opacity:.25}40%{opacity:1}}";document.head.appendChild(st);
+V.ask=function(){
+  var h='<div class="card"><h2 style="margin:0 0 4px">اسأل</h2><div class="askhint">اكتب أي سؤال في المادة وهيجيلك الرد هنا.</div><div class="askrule">عندك 5 أسئلة وبتتجدد كل يوم</div>';
+  if(!loggedIn()){
+    return h+'<div class="chempty">لازم تسجّل دخول الأول عشان تسأل</div><button class="btn" data-a="go" data-x="acct">تسجيل الدخول / حساب</button></div>';
+  }
+  h+='<div class="chatbox" id="askbox">';
+  if(!ASK.msgs.length&&!ASK.busy)h+='<div class="chempty">مفيش أسئلة لسه. اكتب سؤالك من تحت</div>';
+  ASK.msgs.forEach(function(m){h+='<div class="bub '+(m.r==="me"?"me":m.r==="err"?"err":"doc")+'">'+esc(m.t)+'</div>'});
+  if(ASK.busy)h+='<div class="bub wait"><span class="dots"><i></i><i></i><i></i></span> بفكر في سؤالك…</div>';
+  h+='</div>';
+  var off=!!(ASK.lock||ASK.busy);
+  h+='<div class="chatrow"><input id="ask_in" maxlength="600" placeholder="'+(ASK.lock?"مش هتقدر تسأل دلوقتي":"اكتب سؤالك…")+'"'+(off?" disabled":"")+' value="'+esc(ASK.draft)+'"><button class="btn" data-a="askgo"'+(off?" disabled":"")+'>إرسال</button></div>';
+  if(ASK.left!=null)h+='<div class="askleft">'+(ASK.left===0?"خلصت أسئلة النهارده. بتتجدد بكرة":"باقي لك "+ASK.left+" "+(ASK.left===1?"سؤال":ASK.left===2?"سؤالين":"أسئلة")+" النهارده")+'</div>';
+  return h+'</div>';
+};
+function done(){ASK.busy=0;if(view==="ask"){render();scrollBox()}}
+function fail(msg,q,lock){ASK.msgs.push({r:"err",t:msg});if(lock)ASK.lock=lock;else ASK.draft=q||"";done()}
+ACT.askgo=function(){
+  var el=document.getElementById("ask_in");var q=el?String(el.value||"").trim():"";
+  if(ASK.busy||ASK.lock)return;
+  if(!q){say("اكتب سؤالك الأول");return}
+  if(!loggedIn()){render();return}
+  if(q.length>600)q=q.slice(0,600);
+  ASK.draft="";ASK.msgs.push({r:"me",t:q});ASK.busy=1;render();scrollBox();
+  var ctl=(typeof AbortController!=="undefined")?new AbortController():null,tm=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},45000);
+  window.freshX().then(function(tok){
+    return fetch(URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},redirect:"follow",signal:ctl?ctl.signal:undefined,
+      body:JSON.stringify({action:"ask_app",q:q,token:tok,history:ASK.hist.slice(-4)})}).then(function(r){return r.text()}).then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return j});
+  }).then(function(j){
+    clearTimeout(tm);
+    if(j&&j.ok&&j.a){ASK.msgs.push({r:"bot",t:String(j.a)});ASK.hist.push({q:q,a:String(j.a)});if(ASK.hist.length>4)ASK.hist.shift();if(typeof j.left==="number")ASK.left=j.left;if(ASK.left===0)ASK.lock="limit";return done()}
+    var c=j&&j.code,e=j&&j.e;
+    if(c==="user_limit"){ASK.left=0;return fail(e||"خلصت أسئلة النهارده. جرب بكرة",q,"limit")}
+    if(c==="global_limit")return fail(e||"الخدمة مشغولة النهارده. جرب بكرة",q,"global");
+    if(c==="banned")return fail(e||"حسابك متوقف",q,"banned");
+    if(c==="auth")return fail(e||"سجّل دخول تاني وجرب",q);
+    fail(e||"حصلت مشكلة، جرب تاني",q);
+  }).catch(function(x){
+    clearTimeout(tm);
+    if(x==="auth"||x==="no")return fail("سجّل دخول تاني وجرب",q);
+    fail((x&&x.name==="AbortError")?"الرد اتأخر. جرب تاني":"مفيش إنترنت. جرب تاني",q);
+  });
+};
+var _nbA=window.__natback;window.__natback=function(){try{if(view==="ask"){go("home");return true}}catch(e){}return _nbA?_nbA():false};
+document.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&ev.target&&ev.target.id==="ask_in"){ev.preventDefault();ACT.askgo()}});
+document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="ask_in")ASK.draft=ev.target.value});
+var _h=V.home;
+V.home=function(){
+  var h=_h(),card='<div class="card"><button class="btn" data-a="go" data-x="ask" style="margin-top:0">💡 اسأل</button><div style="font-size:12.5px;color:var(--mut);margin-top:6px;text-align:center">عندك سؤال في المادة؟ اسأل واتجاوب هنا.</div></div>';
+  var k=h.indexOf('<div class="card"><h2>تحدي اليوم</h2>');
+  return k<0?h+card:h.slice(0,k)+card+h.slice(k);
+};
+})();</script>
+

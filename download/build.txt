@@ -1,9 +1,8 @@
-app.apk
-build: study-app-v87.apk
-versionCode: 87
-versionName: 87.0
+build: study-app-v88.apk (lean)
+versionCode: 88
+versionName: 88.0
 package: com.mohamed.studyapp
-sha256: 57b8a9a1227c7ef18e92e5d50e252199c120d760f6168eb91beff73416db9d9e
-size: 35727998 bytes
+sha256: caed71e95d0701735ffa5df052b36c4f305fedd2da781b642fdf4773f468c959
+size: 35732094 bytes
 built: 2026-12-04
-notes: clean build from source, signed with the app key (cdf29bde...a997). Fixes the "SB is not defined" crash in settings/support/rating (v86), adds signup code field and phone normalization, password hidden by default. This path is now public (landing at the site root).
+notes: adds the اسأل screen (5 questions a day), update button opens the browser download, fixes toasts that threw offline. Lean manifest: INTERNET and POST_NOTIFICATIONS only. Signed with the app key (cdf29bde...a997).
