@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /mzakra/$
+Disallow: /mzakra/app/
+Disallow: /mzakra/t/
+Sitemap: https://mohamedsamirgallo.github.io/mzakra/sitemap.xml
