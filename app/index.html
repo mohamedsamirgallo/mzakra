@@ -28,16 +28,19 @@ button:disabled{opacity:.6}
 </form>
 <script>
 (function(){
-var URL_ENC='/mzakra/app/app.enc',BASE='/mzakra/app/',SK='mzk_gate_key_v1';
+var SHIM="var C={},kp=crypto.subtle.importKey('jwk',window.__JWK,'AES-GCM',false,['decrypt']);function gb(u,gz,t){if(C[u])return C[u];return C[u]=fetch(u+'.enc').then(function(r){if(!r.ok)throw new Error('x');return r.arrayBuffer()}).then(function(b){b=new Uint8Array(b);return kp.then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))})}).then(function(pt){return gz?new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():pt}).then(function(x){return URL.createObjectURL(new Blob([x],{type:t}))})}var OA=window.Audio;window.Audio=function(src){var a=new OA(),rd=null,op=a.play.bind(a); if(src&&!/^(blob:|data:|https?:)/.test(src)){rd=gb(src,0,'audio/ogg').then(function(u){a.defaultPlaybackRate=a.playbackRate;a.src=u})} a.play=function(){return rd?rd.then(function(){return op()}):op()};return a};window.__ldJS=function(f){gb(f,1,'text/javascript').then(function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)})};",URL_ENC='/mzakra/app/app.enc',BASE='/mzakra/app/',SK='mzk_gate_key_v1';
 var f=document.getElementById('f'),p=document.getElementById('p'),b=document.getElementById('b'),m=document.getElementById('m'),enc=null;
 function load(){return enc?Promise.resolve(enc):fetch(URL_ENC,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('net');return r.arrayBuffer()}).then(function(x){enc=new Uint8Array(x);return enc})}
 function run(key,d){
-  return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28)).then(function(pt){
-    return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
-  }).then(function(html){
-    html=html.replace(/<head>/i,'<head><base href="'+BASE+'">');
-    document.open();document.write(html);document.close();
-  });
+  return crypto.subtle.exportKey('jwk',key).then(function(jwk){
+    return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},key,d.slice(28)).then(function(pt){
+      return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+    }).then(function(html){
+      html=html.replace(/<head>/i,function(){return '<head><base href="'+BASE+'"><script>window.__JWK='+JSON.stringify(jwk)+';'+SHIM+'<\/script>'});
+      document.open();document.write(html);document.close();
+      try{localStorage.setItem(SK,JSON.stringify(jwk))}catch(x){}
+    })
+  })
 }
 function derive(pw,salt){
   return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(k){
@@ -49,15 +52,13 @@ f.addEventListener('submit',function(e){
   b.disabled=true;m.style.color='#546570';m.textContent='لحظة...';
   load().then(function(d){
     return derive(pw,d.slice(0,16)).then(function(key){
-      return run(key,d).then(function(){
-        crypto.subtle.exportKey('jwk',key).then(function(j){try{localStorage.setItem(SK,JSON.stringify(j))}catch(x){}});
-      },function(){m.style.color='#c0392b';show('الباسورد غلط')})
+      return run(key,d).catch(function(){m.style.color='#c0392b';show('الباسورد غلط')})
     })
   }).catch(function(){m.style.color='#c0392b';show('مفيش اتصال، جرب تاني')});
 });
 try{var s=localStorage.getItem(SK);if(s){
   f.style.visibility='hidden';
-  load().then(function(d){return crypto.subtle.importKey('jwk',JSON.parse(s),'AES-GCM',false,['decrypt']).then(function(k){return run(k,d)})})
+  load().then(function(d){return crypto.subtle.importKey('jwk',JSON.parse(s),'AES-GCM',true,['decrypt']).then(function(k){return run(k,d)})})
   .catch(function(){f.style.visibility='visible';try{localStorage.removeItem(SK)}catch(x){}});
 }}catch(x){}
 })();
