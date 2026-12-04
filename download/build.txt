@@ -1,8 +1,8 @@
-build: study-app-v88.apk (lean)
-versionCode: 88
-versionName: 88.0
+build: study-app-v90.apk (lean)
+versionCode: 90
+versionName: 90.0
 package: com.mohamed.studyapp
-sha256: caed71e95d0701735ffa5df052b36c4f305fedd2da781b642fdf4773f468c959
-size: 35732094 bytes
+sha256: cae2f4842a7478da7649ec30074f4e191b10b9530df5955054e61909a35f93ff
+size: 35740286 bytes
 built: 2026-12-04
-notes: adds the اسأل screen (5 questions a day), update button opens the browser download, fixes toasts that threw offline. Lean manifest: INTERNET and POST_NOTIFICATIONS only. Signed with the app key (cdf29bde...a997).
+notes: redesign (night glass and day modes with a toggle button, new home, subjects grid, subject page with review-mistakes and last-7-days), dua removed, one-time intro, instant sync when internet returns, 3-tab nav. Lean manifest: INTERNET and POST_NOTIFICATIONS only. Signed with the app key (cdf29bde...a997).
