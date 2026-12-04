@@ -1,3 +1,4 @@
+app.apk
 build: study-app-v79-test.apk
 versionCode: 79
 versionName: 79.0
