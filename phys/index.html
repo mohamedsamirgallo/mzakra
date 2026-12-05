@@ -1475,14 +1475,14 @@ EXPS.push({id:'lee',name:['قرص لي','Lee\'s Disc'],ratio:1.25,
   txt(c,f(s.th,1)+'°',cx,cy+70,GOLD2,12);
   var gx=W*.12,gy=H*.42,gw=W*.76,gh=H*.26;
   c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy+gh);c.lineTo(gx+gw,gy+gh);c.stroke();
-  var tmax=600,thmin=60,thmax=105;
+  var tmax=Math.max(120,(s.pts.length?s.pts[s.pts.length-1].t*1.15:120)),thmin=Math.min(60,Math.floor((s.th-25)/5)*5),thmax=Math.max(105,Math.ceil(s.th/5)*5);
   for(var i=0;i<s.pts.length;i++){var q=s.pts[i];
    var px=gx+gw*Math.min(1,q.t/tmax),py=gy+gh*(1-(Math.min(q.th,thmax)-thmin)/(thmax-thmin));
    c.fillStyle=GOLD2;c.beginPath();c.arc(px,py,4,0,7);c.fill();
    if(i){var q0=s.pts[i-1];c.strokeStyle=MINT;c.lineWidth=1.6;c.beginPath();
     c.moveTo(gx+gw*Math.min(1,q0.t/tmax),gy+gh*(1-(Math.min(q0.th,thmax)-thmin)/(thmax-thmin)));c.lineTo(px,py);c.stroke()}}
-  txt(c,'t (s)',gx+gw/2,gy+gh+16,MUT,9);txt(c,'T (°C)',gx-2,gy-6,MUT,9,'right');
-  txt(c,'m = 500 g   c = 0.09   d = 1.0 cm   r = 5 cm',W/2,H*.74,INK,9);
+  txt(c,'t (s)',gx+gw-24,gy+gh-6,MUT,9);txt(c,'T (°C)',gx-2,gy-6,MUT,9,'right');
+  txt(c,'m = 500 g   c = 0.09   d = 1.0 cm   r = 5 cm',W/2,gy+gh+22,INK,9);
   if(s.hint)txt(c,s.hint,W/2,H-32,'#ff9d8a',tr(9.2,8.8));
   txt(c,'K = m·c·(dT/dt)·d / A(T1 − T2)',W/2,H-12,GOLD2,10);
  },
