@@ -154,7 +154,7 @@ function arrow(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.fillStyle=col;c.lineWidt
 function coil(c,x1,y1,x2,y2,n,amp){var dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;c.beginPath();c.moveTo(x1,y1);for(var i=0;i<n*2;i++){var t=(i+.5)/(n*2),s=(i%2?-1:1)*amp;c.lineTo(x1+dx*t+px*s,y1+dy*t+py*s)}c.lineTo(x2,y2);c.stroke()}
 
 /* ================= التجارب ================= */
-var EXPL={"pendulum": {"ar": ["<p>البندول البسيط كتلة صغيرة معلّقة في خيط خفيف. لو زاوية الإزاحة صغيرة (أقل من 15° تقريباً) الزمن الدوري ما بيعتمدش على الكتلة ولا على سعة الاهتزاز، بيعتمد على الطول وعلى الجاذبية بس.</p><div class=\"formula\">T = 2π √(L / g)</div><p>في المعمل بنقيس T لطول معروف، وبعدين نحسب عجلة الجاذبية:</p><div class=\"formula\">g = 4π² L / T²</div>", "جرّب زاوية 60° وشوف g المحسوبة بتبعد عن القيمة الصح. القانون بيشتغل كويس بس مع الزوايا الصغيرة. وجرّب القمر: نفس الطول والزمن الدوري بيكبر."], "en": ["<p>A simple pendulum is a small mass hung from a light string. For small release angles (below about 15°) the period does not depend on the mass or on the amplitude. It depends only on the length and on g.</p><div class=\"formula\">T = 2π √(L / g)</div><p>In the lab, measure T for a known length, then calculate the acceleration due to gravity:</p><div class=\"formula\">g = 4π² L / T²</div>", "Release the bob from 60° and compare the calculated g with the true value. The formula only holds for small angles. Then try the Moon: same length, longer period."]}, "ohm": {"ar": ["<p>لما نغيّر فرق الجهد على مقاومة ثابتة، التيار بيزيد بنفس النسبة. العلاقة بين V و I خط مستقيم بيعدّي بنقطة الأصل. ميل الخط (I على V) بيساوي 1/R، يعني المقاومة هي مقلوب الميل.</p><div class=\"formula\">V = I · R   ⇒   R = V / I</div><div class=\"formula\">P = V · I = I² R</div><p>في المعمل بنسجّل كذا قراءة لـ V و I ونرسمها، وبعدين نحسب R من الميل.</p>", "اضغط «سجّل قراءة» على كذا جهد مختلف، وبعدين غيّر المقاومة وكرّر. النقط دايماً بتطلع على خط مستقيم."], "en": ["<p>For a fixed resistance, the current is directly proportional to the potential difference. The graph of I against V is a straight line through the origin. Its slope is 1/R, so the resistance is the reciprocal of the slope.</p><div class=\"formula\">V = I · R   ⇒   R = V / I</div><div class=\"formula\">P = V · I = I² R</div><p>In the lab, record several pairs of V and I, plot them, and find R from the slope.</p>", "Press \"Record reading\" at several different voltages, then change the resistance and repeat. The points always fall on a straight line."]}, "wire": {"ar": ["<p>مقاومة السلك بتزيد مع طوله، وبتقل لما يتخن، وبتختلف من مادة للتانية. المعامل ρ (مقاومية المادة) هو اللي بيفرّق بين النحاس والنيكروم.</p><div class=\"formula\">R = ρ · L / A</div><div class=\"formula\">A = π d² / 4</div><p>ضاعف الطول تضاعف المقاومة. ضاعف القطر تقل المقاومة للربع، لأن المساحة بتتناسب مع مربع القطر.</p>", "ثبّت المادة وضاعف الطول، وبعدين ضاعف القطر. وقارن النحاس بالنيكروم على نفس السلك."], "en": ["<p>The resistance of a wire grows with its length, falls as the wire gets thicker, and depends on the material through its resistivity ρ. This is what separates copper from nichrome.</p><div class=\"formula\">R = ρ · L / A</div><div class=\"formula\">A = π d² / 4</div><p>Doubling the length doubles R. Doubling the diameter cuts R to a quarter, because the cross-sectional area is proportional to the square of the diameter.</p>", "Keep the material fixed, double the length, then double the diameter. Then compare copper with nichrome on the same wire."]}, "hooke": {"ar": ["<p>النابض المرن بيستطيل بنسبة مباشرة مع القوة المؤثرة عليه، طالما ما عدّيناش حد المرونة. الثابت k بيقيس صلابة النابض.</p><div class=\"formula\">F = k · x</div><p>لما نعلّق كتلة، قوة النابض بتتزن مع الوزن عند الاتزان:</p><div class=\"formula\">k x = m g   ⇒   x = m g / k</div><p>ولو سحبنا الكتلة وسيبناها بتتذبذب بزمن دوري:</p><div class=\"formula\">T = 2π √(m / k)</div>", "علّق 100 جم وسجّل قراءة، وبعدين 200 جم، واطلع k من قراءاتك. وبعدين اسحب الكتلة لتحت وسيبها وشوفها بتتذبذب."], "en": ["<p>A spring stretches in direct proportion to the force applied to it, as long as the elastic limit is not exceeded. The constant k measures the stiffness of the spring.</p><div class=\"formula\">F = k · x</div><p>For a hanging mass, the spring force balances the weight at equilibrium:</p><div class=\"formula\">k x = m g   ⇒   x = m g / k</div><p>If the mass is pulled down and released, it oscillates with period:</p><div class=\"formula\">T = 2π √(m / k)</div>", "Hang 100 g and record a reading, then hang 200 g and get k from your own points. Then pull the mass down, let go, and watch it oscillate."]}, "archimedes": {"ar": ["<p>أي جسم مغمور في سائل بيتعرّض لقوة دفع لفوق، بتساوي وزن السائل اللي الجسم أزاحه. لو الجسم أخف من السائل (كثافته أقل) بيطفو ويفضل جزء منه بس مغمور. لو أتقل بيغوص.</p><div class=\"formula\">F<sub>b</sub> = ρ<sub>liquid</sub> · V<sub>sub</sub> · g</div><div class=\"formula\">Apparent weight = mg − F<sub>b</sub></div><p>وللطفو: الجزء المغمور من الجسم بيساوي نسبة الكثافتين:</p><div class=\"formula\">V<sub>sub</sub> / V = ρ<sub>object</sub> / ρ<sub>liquid</sub></div>", "علّق الحديد في الميزان واقرأ وزنه، وبعدين نزّله في الماء بالراحة وشوف قراءة الميزان بتنقص. اضغط «أفلت الجسم» وشوفه بيغوص. وبعدين جرّب نفس الحديد في الزئبق."], "en": ["<p>An object in a fluid feels an upward buoyant force equal to the weight of the fluid it displaces. If the object is less dense than the liquid, it floats with only part of it submerged. If it is denser, it sinks.</p><div class=\"formula\">F<sub>b</sub> = ρ<sub>liquid</sub> · V<sub>sub</sub> · g</div><div class=\"formula\">Apparent weight = mg − F<sub>b</sub></div><p>For a floating object, the submerged fraction equals the ratio of the two densities:</p><div class=\"formula\">V<sub>sub</sub> / V = ρ<sub>object</sub> / ρ<sub>liquid</sub></div>", "Hang the iron on the scale and read its weight, then lower it slowly into the water and watch the scale reading fall. Press «Let go» and watch it sink. Then try the same iron in mercury."]}, "optics": {"ar": ["<p>العدسة المحدبة بتجمّع الأشعة، والمقعرة بتفرّقها. المرآة المقعرة بتجمّع والمحدبة بتفرّق. نرسم شعاعين من قمة الجسم: شعاع موازي للمحور بيمرّ بالبؤرة بعد الانكسار أو الانعكاس، وشعاع بيعدّي بمركز العدسة (أو المرآة). مكان تقاطعهم هو الصورة.</p><div class=\"formula\">1/f = 1/u + 1/v</div><div class=\"formula\">m = − v / u</div><p>إشارة m السالبة معناها صورة مقلوبة. v موجبة معناها صورة حقيقية (تتجمع على شاشة). في العدسة المقعرة والمرآة المحدبة f بتتحسب سالبة والصورة تقديرية دايماً.</p>", "في العدسة المحدبة حرّك الجسم من بعيد لحد ما يعدّي البؤرة. الصورة بتكبر وبعدين بتتحول لتقديرية معتدلة. دي فكرة العدسة المكبّرة."], "en": ["<p>A convex lens converges light and a concave lens diverges it. A concave mirror converges and a convex mirror diverges. Draw two rays from the top of the object: one parallel to the axis, which passes through the focus after refraction or reflection, and one through the centre of the lens (or mirror). The image forms where they meet.</p><div class=\"formula\">1/f = 1/u + 1/v</div><div class=\"formula\">m = − v / u</div><p>A negative m means an inverted image. A positive v means a real image, one that can be caught on a screen. For the concave lens and the convex mirror, f is taken as negative and the image is always virtual.</p>", "With the convex lens, move the object from far away past the focal point. The image grows, then becomes a virtual upright image. That is how a magnifying glass works."]}, "incline": {"ar": ["<p>وزن الجسم بيتحلل لمركبتين: مركبة موازية للمستوى بتسحبه لتحت، ومركبة عمودية بتتزن مع قوة رد فعل المستوى. الاحتكاك بيعاكس الحركة وبيتناسب مع القوة العمودية.</p><div class=\"formula\">F<sub>∥</sub> = m g sin θ     N = m g cos θ     f = μ N</div><div class=\"formula\">a = g (sin θ − μ cos θ)</div><p>الكتلة بتتلغي من المعادلة، يعني العجلة ما بتعتمدش عليها. الجسم بيتحرك بس لو tan θ أكبر من μ.</p>", "ارفع طرف المستوى بصباعك، وحط الجسم فوق وسيبه. زوّد الزاوية بالراحة لحد ما يبدأ يتحرك لوحده، والزاوية دي بتديك معامل الاحتكاك."], "en": ["<p>The weight splits into a component parallel to the plane, which pulls the block down the slope, and a component perpendicular to it, which is balanced by the normal reaction. Friction opposes the motion and is proportional to the normal force.</p><div class=\"formula\">F<sub>∥</sub> = m g sin θ     N = m g cos θ     f = μ N</div><div class=\"formula\">a = g (sin θ − μ cos θ)</div><p>The mass cancels out, so the acceleration does not depend on it. The block slides only if tan θ is greater than μ.</p>", "Lift the end of the ramp with your finger and put the block on it. Raise the angle slowly until the block starts to slide on its own, and read the coefficient of friction from that angle."]}};
+var EXPL={"pendulum": {"ar": ["<p>البندول البسيط كتلة صغيرة معلّقة في خيط خفيف. لو زاوية الإزاحة صغيرة (أقل من 15° تقريباً) الزمن الدوري ما بيعتمدش على الكتلة ولا على سعة الاهتزاز، بيعتمد على الطول وعلى الجاذبية بس.</p><div class=\"formula\">T = 2π √(L / g)</div><p>في المعمل بنقيس T لطول معروف، وبعدين نحسب عجلة الجاذبية:</p><div class=\"formula\">g = 4π² L / T²</div>", "جرّب زاوية 60° وشوف g المحسوبة بتبعد عن القيمة الصح. القانون بيشتغل كويس بس مع الزوايا الصغيرة. وجرّب القمر: نفس الطول والزمن الدوري بيكبر."], "en": ["<p>A simple pendulum is a small mass hung from a light string. For small release angles (below about 15°) the period does not depend on the mass or on the amplitude. It depends only on the length and on g.</p><div class=\"formula\">T = 2π √(L / g)</div><p>In the lab, measure T for a known length, then calculate the acceleration due to gravity:</p><div class=\"formula\">g = 4π² L / T²</div>", "Release the bob from 60° and compare the calculated g with the true value. The formula only holds for small angles. Then try the Moon: same length, longer period."]}, "ohm": {"ar": ["<p>لما نغيّر فرق الجهد على مقاومة ثابتة، التيار بيزيد بنفس النسبة. العلاقة بين V و I خط مستقيم بيعدّي بنقطة الأصل. ميل الخط (I على V) بيساوي 1/R، يعني المقاومة هي مقلوب الميل.</p><div class=\"formula\">V = I · R   ⇒   R = V / I</div><div class=\"formula\">P = V · I = I² R</div><p>في المعمل بنسجّل كذا قراءة لـ V و I ونرسمها، وبعدين نحسب R من الميل.</p>", "اضغط «سجّل قراءة» على كذا جهد مختلف، وبعدين غيّر المقاومة وكرّر. النقط دايماً بتطلع على خط مستقيم."], "en": ["<p>For a fixed resistance, the current is directly proportional to the potential difference. The graph of I against V is a straight line through the origin. Its slope is 1/R, so the resistance is the reciprocal of the slope.</p><div class=\"formula\">V = I · R   ⇒   R = V / I</div><div class=\"formula\">P = V · I = I² R</div><p>In the lab, record several pairs of V and I, plot them, and find R from the slope.</p>", "Press \"Record reading\" at several different voltages, then change the resistance and repeat. The points always fall on a straight line."]}, "wire": {"ar": ["<p>مقاومة السلك بتزيد مع طوله، وبتقل لما يتخن، وبتختلف من مادة للتانية. المعامل ρ (مقاومية المادة) هو اللي بيفرّق بين النحاس والنيكروم.</p><div class=\"formula\">R = ρ · L / A</div><div class=\"formula\">A = π d² / 4</div><p>ضاعف الطول تضاعف المقاومة. ضاعف القطر تقل المقاومة للربع، لأن المساحة بتتناسب مع مربع القطر.</p>", "ثبّت المادة وضاعف الطول، وبعدين ضاعف القطر. وقارن النحاس بالنيكروم على نفس السلك."], "en": ["<p>The resistance of a wire grows with its length, falls as the wire gets thicker, and depends on the material through its resistivity ρ. This is what separates copper from nichrome.</p><div class=\"formula\">R = ρ · L / A</div><div class=\"formula\">A = π d² / 4</div><p>Doubling the length doubles R. Doubling the diameter cuts R to a quarter, because the cross-sectional area is proportional to the square of the diameter.</p>", "Keep the material fixed, double the length, then double the diameter. Then compare copper with nichrome on the same wire."]}, "hooke": {"ar": ["<p>النابض المرن بيستطيل بنسبة مباشرة مع القوة المؤثرة عليه، طالما ما عدّيناش حد المرونة. الثابت k بيقيس صلابة النابض.</p><div class=\"formula\">F = k · x</div><p>لما نعلّق كتلة، قوة النابض بتتزن مع الوزن عند الاتزان:</p><div class=\"formula\">k x = m g   ⇒   x = m g / k</div><p>ولو سحبنا الكتلة وسيبناها بتتذبذب بزمن دوري:</p><div class=\"formula\">T = 2π √(m / k)</div>", "حمّل الأوزان تصاعدي: 50 ثم 100 ثم 200 ثم 500، وسجّل الطول بعد كل وزن. بعدين نزّلهم تنازلي: 500 ثم 200 ثم 100 ثم 50، وسجّل الطول تاني. k بيطلع من ميل الرسم. وبعدين اسحب الكتلة لتحت وسيبها وابدأ التوقيت عشان تطلع g."], "en": ["<p>A spring stretches in direct proportion to the force applied to it, as long as the elastic limit is not exceeded. The constant k measures the stiffness of the spring.</p><div class=\"formula\">F = k · x</div><p>For a hanging mass, the spring force balances the weight at equilibrium:</p><div class=\"formula\">k x = m g   ⇒   x = m g / k</div><p>If the mass is pulled down and released, it oscillates with period:</p><div class=\"formula\">T = 2π √(m / k)</div>", "Load upwards: 50, then 100, then 200, then 500, recording the length after each weight. Then unload downwards: 500, then 200, then 100, then 50, recording the length again. k comes from the slope. Then pull the mass down, let go, and start the timer to get g."]}, "archimedes": {"ar": ["<p>أي جسم مغمور في سائل بيتعرّض لقوة دفع لفوق، بتساوي وزن السائل اللي الجسم أزاحه. لو الجسم أخف من السائل (كثافته أقل) بيطفو ويفضل جزء منه بس مغمور. لو أتقل بيغوص.</p><div class=\"formula\">F<sub>b</sub> = ρ<sub>liquid</sub> · V<sub>sub</sub> · g</div><div class=\"formula\">Apparent weight = mg − F<sub>b</sub></div><p>وللطفو: الجزء المغمور من الجسم بيساوي نسبة الكثافتين:</p><div class=\"formula\">V<sub>sub</sub> / V = ρ<sub>object</sub> / ρ<sub>liquid</sub></div>", "علّق الحديد في الميزان واقرأ وزنه، وبعدين نزّله في الماء بالراحة وشوف قراءة الميزان بتنقص. اضغط «أفلت الجسم» وشوفه بيغوص. وبعدين جرّب نفس الحديد في الزئبق."], "en": ["<p>An object in a fluid feels an upward buoyant force equal to the weight of the fluid it displaces. If the object is less dense than the liquid, it floats with only part of it submerged. If it is denser, it sinks.</p><div class=\"formula\">F<sub>b</sub> = ρ<sub>liquid</sub> · V<sub>sub</sub> · g</div><div class=\"formula\">Apparent weight = mg − F<sub>b</sub></div><p>For a floating object, the submerged fraction equals the ratio of the two densities:</p><div class=\"formula\">V<sub>sub</sub> / V = ρ<sub>object</sub> / ρ<sub>liquid</sub></div>", "Hang the iron on the scale and read its weight, then lower it slowly into the water and watch the scale reading fall. Press «Let go» and watch it sink. Then try the same iron in mercury."]}, "optics": {"ar": ["<p>العدسة المحدبة بتجمّع الأشعة، والمقعرة بتفرّقها. المرآة المقعرة بتجمّع والمحدبة بتفرّق. نرسم شعاعين من قمة الجسم: شعاع موازي للمحور بيمرّ بالبؤرة بعد الانكسار أو الانعكاس، وشعاع بيعدّي بمركز العدسة (أو المرآة). مكان تقاطعهم هو الصورة.</p><div class=\"formula\">1/f = 1/u + 1/v</div><div class=\"formula\">m = − v / u</div><p>إشارة m السالبة معناها صورة مقلوبة. v موجبة معناها صورة حقيقية (تتجمع على شاشة). في العدسة المقعرة والمرآة المحدبة f بتتحسب سالبة والصورة تقديرية دايماً.</p>", "في العدسة المحدبة حرّك الجسم من بعيد لحد ما يعدّي البؤرة. الصورة بتكبر وبعدين بتتحول لتقديرية معتدلة. دي فكرة العدسة المكبّرة."], "en": ["<p>A convex lens converges light and a concave lens diverges it. A concave mirror converges and a convex mirror diverges. Draw two rays from the top of the object: one parallel to the axis, which passes through the focus after refraction or reflection, and one through the centre of the lens (or mirror). The image forms where they meet.</p><div class=\"formula\">1/f = 1/u + 1/v</div><div class=\"formula\">m = − v / u</div><p>A negative m means an inverted image. A positive v means a real image, one that can be caught on a screen. For the concave lens and the convex mirror, f is taken as negative and the image is always virtual.</p>", "With the convex lens, move the object from far away past the focal point. The image grows, then becomes a virtual upright image. That is how a magnifying glass works."]}, "incline": {"ar": ["<p>وزن الجسم بيتحلل لمركبتين: مركبة موازية للمستوى بتسحبه لتحت، ومركبة عمودية بتتزن مع قوة رد فعل المستوى. الاحتكاك بيعاكس الحركة وبيتناسب مع القوة العمودية.</p><div class=\"formula\">F<sub>∥</sub> = m g sin θ     N = m g cos θ     f = μ N</div><div class=\"formula\">a = g (sin θ − μ cos θ)</div><p>الكتلة بتتلغي من المعادلة، يعني العجلة ما بتعتمدش عليها. الجسم بيتحرك بس لو tan θ أكبر من μ.</p>", "ارفع طرف المستوى بصباعك، وحط الجسم فوق وسيبه. زوّد الزاوية بالراحة لحد ما يبدأ يتحرك لوحده، والزاوية دي بتديك معامل الاحتكاك."], "en": ["<p>The weight splits into a component parallel to the plane, which pulls the block down the slope, and a component perpendicular to it, which is balanced by the normal reaction. Friction opposes the motion and is proportional to the normal force.</p><div class=\"formula\">F<sub>∥</sub> = m g sin θ     N = m g cos θ     f = μ N</div><div class=\"formula\">a = g (sin θ − μ cos θ)</div><p>The mass cancels out, so the acceleration does not depend on it. The block slides only if tan θ is greater than μ.</p>", "Lift the end of the ramp with your finger and put the block on it. Raise the angle slowly until the block starts to slide on its own, and read the coefficient of friction from that angle."]}};
 var S={};
 var EXPS=[];
 
@@ -242,16 +242,26 @@ EXPS.push({id:'wire',name:['مقاومة السلك','Resistance of a Wire'],rat
   else txt(c,'I = '+fa(I)+' A',W/2,H*.9,MINT,13)},
  });
 
-/* ---- 4. قانون هوك: سحب وتعليق بالأيد ---- */
-var HK_K=12.5, HK_TRAY=[50,100,200,500], HK_MAX=1000, hkG=null;
-function hkMass(s){var t=0;for(var i=0;i<s.weights.length;i++)t+=s.weights[i];return t}
+/* ---- 4. قانون هوك: تحميل تصاعدي وتنزيل تنازلي + تذبذب ---- */
+var HK_K=12.5, HK_SET=[50,100,200,500], HK_L0=.10, hkG=null;
+function hkL(s){return (HK_L0+s.x)*100}
+function hkExp(s){return s.phase==='load'?HK_SET[s.idx]:(s.phase==='unload'?HK_SET[3-s.idx]:0)}
+function hkMean(s,m){var r=s.rows[m];if(!r||r.up==null||r.down==null)return null;return ((r.up-HK_L0*100)+(r.down-HK_L0*100))/2}
+function hkK(s){var xs=[],ys=[],i;
+ for(i=0;i<HK_SET.length;i++){var d=hkMean(s,HK_SET[i]);if(d!=null){xs.push(d/100);ys.push(HK_SET[i]/1000*9.81)}}
+ if(xs.length<2)return null;var n=xs.length,sx=0,sy=0,sxx=0,sxy=0;
+ for(i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i]}
+ var den=n*sxx-sx*sx;if(Math.abs(den)<1e-9)return null;return (n*sxy-sx*sy)/den}
+function hkGrav(s){var xs=[],ys=[],i;
+ for(i=0;i<HK_SET.length;i++){var d=hkMean(s,HK_SET[i]),T=s.tim[HK_SET[i]];if(d!=null&&T){xs.push(d/100);ys.push(T*T)}}
+ if(xs.length<2)return null;var n=xs.length,sx=0,sy=0,sxx=0,sxy=0;
+ for(i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i]}
+ var den=n*sxx-sx*sx;if(Math.abs(den)<1e-9)return null;var sl=(n*sxy-sx*sy)/den;if(sl<=0)return null;return 4*Math.PI*Math.PI/sl}
 function hkGeo(W,H,s){
- var sc=(H*.60)/1.0,top=16,L0=.10,cx=W*.38,rx=W*.82;
- var yb=top+(L0+s.x)*sc,d=[];
- for(var i=0;i<s.weights.length;i++)d.push({y:yb+9+i*17});
- var tw=62,gap=8,n=HK_TRAY.length,tot=n*tw+(n-1)*gap,x0=(W-tot)/2,ty=H-30,tt=[];
- for(var j=0;j<n;j++)tt.push({x:x0+tw/2+j*(tw+gap),y:ty,w:HK_TRAY[j]});
- return {sc:sc,top:top,L0:L0,cx:cx,rx:rx,yb:yb,discs:d,tray:tt,tw:tw};
+ var sc=H*.92, top=30, cx=W*.26, rx=W*.58, yb=top+(HK_L0+s.x)*sc;
+ var tw=56,gap=6,n=4,tot=n*tw+(n-1)*gap,x0=(W-tot)/2,ty=H-20,tt=[];
+ for(var j=0;j<n;j++)tt.push({x:x0+tw/2+j*(tw+gap),y:ty,w:HK_SET[j]});
+ return {sc:sc,top:top,cx:cx,rx:rx,yb:yb,tray:tt,tw:tw};
 }
 function hkDisc(c,x,y,w,h,m,act){
  var g=c.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,GOLD);g.addColorStop(1,'#a07a00');
@@ -259,51 +269,94 @@ function hkDisc(c,x,y,w,h,m,act){
  if(act){c.strokeStyle=MINT;c.lineWidth=2;c.stroke()}
  txt(c,f(m,0)+tr(' جم',' g'),x,y+(h>18?4:3.5),'#201700',h>18?11:10);
 }
-EXPS.push({id:'hooke',name:["قانون هوك","Hooke's Law"],ratio:1.2,
+EXPS.push({id:'hooke',name:["قانون هوك","Hooke's Law"],ratio:1.25,
  ctl:[],
- btns:[[['سجّل قراءة','Record reading'],'rec'],[['إعادة','Reset'],'reset']],
- reset:function(s,p){if(!s.weights){s.weights=[];s.pts=[];s.x=0;s.v=0}s.drag=null},
+ btns:[[['سجّل الطول','Record length'],'rec'],[['ابدأ التوقيت','Start timing'],'tim'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(!s.rows){s.rows={};s.phase='load';s.idx=0;s.loaded=0;s.x=0;s.v=0;s.tim={};s.t20=0;s.hint='';s.timer=null}s.drag=null},
  act:function(s,p,a){
-  if(a==='rec'){var m=hkMass(s);if(m>0&&s.pts.length<10){var xe=m/1000*9.81/HK_K;s.pts.push([m/1000*9.81,xe])}return}
-  if(a==='reset'){s.weights=[];s.pts=[];s.drag=null;s.x=0;s.v=0}
+  if(a==='reset'){s.rows={};s.phase='load';s.idx=0;s.loaded=0;s.x=0;s.v=0;s.tim={};s.t20=0;s.hint='';s.timer=null;s.drag=null;return}
+  if(a==='rec'){
+   if(!s.loaded){s.hint=tr('علّق وزن الأول.','Hang a weight first.');return}
+   var exp=hkExp(s);
+   if(!exp){s.hint=tr('القراءات كلها اتسجلت.','All readings are recorded.');return}
+   if(s.loaded!==exp){s.hint=tr('المطلوب دلوقتي ','Now hang ')+exp+tr(' جم.',' g.');return}
+   s.rows[s.loaded]=s.rows[s.loaded]||{};
+   if(s.phase==='load')s.rows[s.loaded].up=hkL(s);else s.rows[s.loaded].down=hkL(s);
+   s.hint='';s.idx++;
+   if(s.idx>=4){if(s.phase==='load'){s.phase='unload';s.idx=0}else{s.phase='done';s.idx=0}}
+   return}
+  if(a==='tim'){
+   if(!s.loaded){s.hint=tr('علّق وزن الأول.','Hang a weight first.');return}
+   s.timer={c:0,t0:null,clock:0,t20:0,on:true};s.t20=0;
+   s.hint=tr('اسحب الكتلة لتحت وسيبها، العدّاد بيعد 20 ذبذبة.','Pull the mass down and let go, the counter counts 20 swings.');
+   return}
  },
- step:function(s,p,dt){var m=hkMass(s)/1000,n=20,h=dt/n;
-  for(var i=0;i<n;i++){var a=(m*9.81-HK_K*s.x-2.2*s.v)/(m||.05);s.v+=a*h;s.x+=s.v*h}
-  if(s.x<-.01){s.x=-.01;s.v=0}},
- reads:function(s,p){var m=hkMass(s),Wt=m/1000*9.81,xe=Wt/HK_K,k='...';
-  if(s.pts.length>=2){var lo=s.pts[0],hi=s.pts[0];
-   for(var i=1;i<s.pts.length;i++){if(s.pts[i][1]<lo[1])lo=s.pts[i];if(s.pts[i][1]>hi[1])hi=s.pts[i]}
-   if(hi[1]-lo[1]>1e-4)k=f((hi[0]-lo[0])/(hi[1]-lo[1]),1)}
-  return [[tr('الكتلة المعلّقة','Hanging mass'),f(m,0),tr('جم','g')],[tr('الوزن (F = m·g)','Weight (F = mg)'),f(Wt,2),tr('نيوتن','N')],[tr('الاستطالة x عند السكون','Extension x at rest'),f(xe*100,1),tr('سم','cm')],[tr('k من قراءاتك','k from your readings'),k,tr('نيوتن/م','N/m')]]},
+ step:function(s,p,dt){
+  var m=s.loaded/1000,xe=m*9.81/HK_K,n=12,h=dt/n,i;
+  for(i=0;i<n;i++){var a=(m*9.81-HK_K*s.x-0.04*s.v)/(m||.02);s.v+=a*h;s.x+=s.v*h}
+  if(s.x<0){s.x=0;s.v=0}
+  if(s.timer&&s.timer.on){s.timer.clock+=dt;
+   var d=s.x-xe,prev=s.timer.prev==null?d:s.timer.prev;
+   if(prev<=0&&d>0){s.timer.c++;if(s.timer.c===1)s.timer.t0=s.timer.clock;
+    if(s.timer.c===21){s.timer.t20=s.timer.clock-s.timer.t0;s.timer.on=false;s.t20=s.timer.t20;if(s.loaded)s.tim[s.loaded]=s.timer.t20/20}}
+   s.timer.prev=d}
+ },
+ reads:function(s,p){var m=s.loaded,Wt=m/1000*9.81,dl=(hkL(s)-HK_L0*100),k=hkK(s),gv=hkGrav(s);
+  var T=(s.t20?s.t20/20:null);
+  return [[tr('الكتلة المعلّقة','Hanging mass'),f(m,0),tr('جم','g')],
+   [tr('الطول L','Length L'),f(hkL(s),1),tr('سم','cm')],
+   [tr('الاستطالة ΔL','Extension ΔL'),f(dl,1),tr('سم','cm')],
+   [tr('k من ميل الرسم','k from the slope'),k==null?'...':f(k,1),tr('نيوتن/م','N/m')],
+   [tr('زمن الذبذبة T','Period T'),T==null?'...':f(T,3),tr('ث','s')],
+   [tr('g من التذبذب','g from the swings'),gv==null?'...':f(gv,2),tr('م/ث²','m/s²')]]},
  touch:{
   down:function(s,p,x,y){var g=hkG;if(!g)return;
-   for(var i=s.weights.length-1;i>=0;i--){var d=g.discs[i];if(d&&Math.abs(x-g.cx)<32&&Math.abs(y-d.y)<10){
-    s.drag={from:'stack',i:i,w:s.weights[i],x:x,y:y,sx:x,sy:y,homeY:d.y};s.weights.splice(i,1);return}}
-   for(var j=0;j<g.tray.length;j++){var t=g.tray[j];if(Math.abs(x-t.x)<g.tw/2+4&&Math.abs(y-t.y)<16){s.drag={from:'tray',w:t.w,x:x,y:y,sx:x,sy:y};return}}},
-  move:function(s,p,x,y){if(s.drag){s.drag.x=x;s.drag.y=y}},
+   if(s.loaded&&Math.abs(x-g.cx)<34&&Math.abs(y-g.yb)<26){s.drag={k:'hang',w:s.loaded,x:x,y:y,sx:x,sy:y};return}
+   for(var j=0;j<g.tray.length;j++){var t=g.tray[j];if(Math.abs(x-t.x)<g.tw/2+4&&Math.abs(y-t.y)<16){s.drag={k:'tray',w:t.w,x:x,y:y,sx:x,sy:y};return}}},
+  move:function(s,p,x,y){var g=hkG;if(!s.drag||!g)return;
+   if(s.drag.k==='hang'){var xe=(s.loaded/1000*9.81)/HK_K;s.x=Math.max(0,xe+(y-g.yb)/g.sc);s.v=0;if(s.timer){s.timer.c=0;s.timer.t0=null;s.timer.clock=0;s.timer.prev=null;s.timer.on=true}s.t20=0}
+   s.drag.x=x;s.drag.y=y},
   up:function(s,p,x,y){var g=hkG,d=s.drag;if(!d||!g)return;s.drag=null;
-   var moved=Math.hypot(x-d.sx,y-d.sy),near=Math.hypot(x-g.cx,y-g.yb)<85;
-   if(d.from==='tray'){if((near||moved<12)&&hkMass(s)+d.w<=HK_MAX)s.weights.push(d.w)}
-   else{var back=(moved<12)||Math.hypot(x-g.cx,y-d.homeY)<70;
-    if(back&&hkMass(s)+d.w<=HK_MAX)s.weights.splice(Math.min(d.i,s.weights.length),0,d.w)}},
-  cancel:function(s,p){var d=s.drag;if(!d)return;s.drag=null;if(d.from==='stack'&&hkMass(s)+d.w<=HK_MAX)s.weights.splice(Math.min(d.i,s.weights.length),0,d.w)}
+   if(d.k==='hang'){
+    if(y>g.tray.y-40){if(s.loaded&&s.phase==='unload'){s.loaded=0;s.x=0;s.v=0}}
+    else{s.v=0}
+    return}
+   var moved=Math.hypot(x-d.sx,y-d.sy),near=Math.hypot(x-g.cx,y-g.yb)<90;
+   if(moved<14||near){
+    var exp=hkExp(s);
+    if(exp&&d.w!==exp){s.hint=tr('الترتيب: ','Order: ')+tr('حمّل ','load ')+HK_SET.join(' ← ')+tr(' وبعدين نزّل ',' then unload ')+HK_SET.slice().reverse().join(' ← ');return}
+    s.loaded=d.w;s.x=d.w/1000*9.81/HK_K;s.v=0;s.timer=null;s.hint=''}},
+  cancel:function(s,p){s.drag=null}
  },
- draw:function(c,W,H,s,p){hkG=hkGeo(W,H,s);var g=hkG,sc=g.sc,top=g.top,cx=g.cx,rx=g.rx,yb=g.yb,i;
+ draw:function(c,W,H,s,p){hkG=hkGeo(W,H,s);var g=hkG,top=g.top,cx=g.cx,rx=g.rx,yb=g.yb,i;
   grid(c,W,H);
-  c.fillStyle='#2a3a3a';c.fillRect(cx-64,top-12,128,10);
-  c.strokeStyle='#cfe0dd';c.lineWidth=2;coil(c,cx,top-2,cx,yb-4,9,12);
+  c.fillStyle='#2a3a3a';c.fillRect(cx-58,top-14,116,10);
+  c.strokeStyle='#cfe0dd';c.lineWidth=2;coil(c,cx,top-4,cx,yb-4,9,12);
   c.strokeStyle=MINT;c.lineWidth=2.5;c.beginPath();c.arc(cx,yb+4,5,0,7);c.stroke();
-  for(i=0;i<s.weights.length;i++)hkDisc(c,cx,g.discs[i].y,56,15,s.weights[i]);
-  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.5;c.beginPath();c.moveTo(rx,top);c.lineTo(rx,top+1.0*sc);c.stroke();
-  for(var cm=0;cm<=100;cm+=5){var yy=top+(cm/100)*sc;c.beginPath();c.moveTo(rx,yy);c.lineTo(rx-(cm%10===0?13:6),yy);c.stroke();if(cm%20===0)txt(c,f(cm,0),rx+6,yy+4,MUT,10,'left')}
-  txt(c,tr('سم','cm'),rx+6,top-4,MUT,10,'left');
-  c.fillStyle=GOLD2;c.beginPath();c.moveTo(rx,yb);c.lineTo(rx+8,yb-5);c.lineTo(rx+8,yb+5);c.closePath();c.fill();
-  txt(c,f((g.L0+s.x)*100,1)+' '+tr('سم','cm'),cx+36,yb+4,GOLD2,11,'left');
-  txt(c,tr('اسحب الوزن وعلّقه في الخطاف','Drag a weight onto the hook'),W/2,H-52,MUT,tr(11.5,11));
-  c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;c.beginPath();c.moveTo(10,H-16);c.lineTo(W-10,H-16);c.stroke();
-  for(i=0;i<g.tray.length;i++)hkDisc(c,g.tray[i].x,g.tray[i].y,g.tw,22,g.tray[i].w);
-  if(s.drag){if(Math.hypot(s.drag.x-cx,s.drag.y-yb)<85){c.strokeStyle='rgba(126,232,214,.9)';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.arc(cx,yb,20,0,7);c.stroke();c.setLineDash([])}
-   hkDisc(c,s.drag.x,s.drag.y,62,22,s.drag.w,true)}
+  if(s.loaded)hkDisc(c,cx,yb+18,48,15,s.loaded);
+  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.5;c.beginPath();c.moveTo(rx,top);c.lineTo(rx,top+50*(g.sc/100));c.stroke();
+  for(var cm=0;cm<=50;cm+=5){var yy=top+(cm/100)*g.sc;c.beginPath();c.moveTo(rx,yy);c.lineTo(rx-(cm%10===0?11:5),yy);c.stroke();if(cm%20===0)txt(c,f(cm,0),rx+5,yy+4,MUT,9,'left')}
+  txt(c,tr('سم','cm'),rx+5,top-6,MUT,9,'left');
+  c.fillStyle=GOLD2;c.beginPath();c.moveTo(rx,yb);c.lineTo(rx+7,yb-5);c.lineTo(rx+7,yb+5);c.closePath();c.fill();
+  txt(c,f(hkL(s),1),cx+34,yb+4,GOLD2,11,'left');
+  // table
+  var tx=W*.04,tw2=W*.92,ty2=H-152,rh=15,cols=[tx+tw2*.13,tx+tw2*.40,tx+tw2*.65,tx+tw2*.87];
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty2,tw2,rh*5);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty2,tw2,rh*5);
+  var hd=['m (g)','L up','L down','ΔL̄ (cm)'];
+  for(i=0;i<4;i++)txt(c,hd[i],cols[i],ty2+rh*.72,MUT,9,'center');
+  for(i=0;i<4;i++){var m=HK_SET[i],r=s.rows[m]||{},yy2=ty2+rh*(i+1.72);
+   txt(c,f(m,0),cols[0],yy2,INK,9.5,'center');
+   txt(c,r.up==null?'-':f(r.up,1),cols[1],yy2,r.up==null?MUT:INK,9.5,'center');
+   txt(c,r.down==null?'-':f(r.down,1),cols[2],yy2,r.down==null?MUT:INK,9.5,'center');
+   var mn=hkMean(s,m);txt(c,mn==null?'-':f(mn,1),cols[3],yy2,mn==null?MUT:MINT,9.5,'center')}
+  // order line
+  var ord=s.phase==='load'?tr('حمّل: ','Load: ')+HK_SET.join(' ← '):(s.phase==='unload'?tr('نزّل: ','Unload: ')+HK_SET.slice().reverse().join(' ← '):tr('خلصت القراءات','Readings complete'));
+  txt(c,ord,W/2,ty2-14,s.phase==='done'?MINT:GOLD2,tr(10.5,10));
+  if(s.hint)txt(c,s.hint,W/2,H-46,'#ff9d8a',tr(9.5,9));
+  c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;c.beginPath();c.moveTo(10,H-34);c.lineTo(W-10,H-34);c.stroke();
+  for(i=0;i<g.tray.length;i++)hkDisc(c,g.tray[i].x,g.tray[i].y,g.tw,20,g.tray[i].w);
+  if(s.drag)hkDisc(c,s.drag.x,s.drag.y,56,20,s.drag.w,true);
  },
  });
 
