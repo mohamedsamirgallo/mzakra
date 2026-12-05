@@ -127,7 +127,7 @@ EXPS.push({id:'ohm',name:'قانون أوم',ratio:1.1,
   c.fillStyle='#07090a';c.fillRect(x0-14,(y0+y1)/2-14,28,28);c.strokeStyle='#cfe0dd';c.lineWidth=3;c.beginPath();c.moveTo(x0-14,(y0+y1)/2-6);c.lineTo(x0+14,(y0+y1)/2-6);c.stroke();c.lineWidth=2;c.beginPath();c.moveTo(x0-8,(y0+y1)/2+6);c.lineTo(x0+8,(y0+y1)/2+6);c.stroke();
   txt(c,'+',x0+24,(y0+y1)/2-4,MINT,14);
   var vx=mid,vy=y0-20;c.strokeStyle=TEAL;c.lineWidth=1.5;c.beginPath();c.arc(vx,vy+2,0.1,0,1);c.stroke();
-  txt(c,'V = '+f(p.V,1)+' فولت',mid,y0-8,MINT,12);txt(c,'R = '+f(p.R,0)+' Ω',mid,y0+30,GOLD2,12);
+  txt(c,'V = '+f(p.V,1)+' فولت',mid,y0-18,MINT,12);txt(c,'R = '+f(p.R,0)+' Ω',mid,y0+32,GOLD2,12);
   txt(c,f(I,3)+' A',mid,y1+44,GOLD2,12);
   var per=2*((x1-x0)+(y1-y0)),N=26;c.fillStyle=MINT;
   for(var i=0;i<N;i++){var d=((s.ph+i*per/N)%per);var x,y;var w=x1-x0,h=y1-y0;
