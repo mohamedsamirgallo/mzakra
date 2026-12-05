@@ -1286,6 +1286,69 @@ EXPS.push({id:'searle',name:['التوصيل الحراري بطريقة سير�
  },
  });
 EXPL.searle={ar:['<p>الحرارة بتنتقل على طول ساق النحاس من الطرف الساخن للبارد بمعدل ثابت في الحالة المستقرة:</p><div class="formula">Q/t = K·A·(θ1 − θ2)/d</div><p>وفي نفس الوقت الماء بياخد: Q = m·sw·(θ4 − θ3)</p><div class="formula">K = m·sw·(θ4 − θ3)·d / A(θ1 − θ2)·t</div>','حط الترمومترات الأربعة في أماكنها، قس d وr واحسب A = πr². سخّن الطرف بالبخار وسيّر ماء تبريد بطيء في الملف، واستنى لحد ما القراءات تثبت وسجّل θ1..θ4. جمّع ماء خارج من الملف لفترة t = 60 ثانية ووزنه (m)، وبعدين احسب K.'],en:['<p>Heat travels along the copper rod from the hot end to the cold end at a steady rate once steady state is reached:</p><div class="formula">Q/t = K·A·(θ1 − θ2)/d</div><p>At the same time the water carries away: Q = m·sw·(θ4 − θ3)</p><div class="formula">K = m·sw·(θ4 − θ3)·d / A(θ1 − θ2)·t</div>','Place the four thermometers, measure d and r and find A = πr². Heat one end with steam and run a slow flow of cooling water through the coil, wait for steady state and record θ1..θ4. Collect the outflow for t = 60 s and weigh it (m), then work out K.']};
+/* ---- 17. معامل يونج بطريقة الانحناء ---- */
+var YO_L=40,YO_R=.35,YO_Y=2.0e12,YO_G=980,yoG=null;
+function yoD(m){return m*YO_G*YO_L*YO_L*YO_L/(4*YO_Y*Math.pow(YO_R,4))}
+EXPS.push({id:'young',name:['معامل يونج للانحناء','Young Modulus by Bending'],ratio:1.25,
+ ctl:[],
+ btns:[[['أضف 100 جم','Add 100 g'],'add'],[['سجّل القراءة','Record reading'],'rec'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.m===undefined){s.m=0;s.rows=[];s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.m=0;s.rows=[];s.hint='';return}
+  if(a==='add'){if(s.m>=500){s.hint=tr('وصلت لأقصى وزن، سجّل وسيبه.','That is the maximum load, record and stop.');return}
+   s.m+=100;s.hint='';return}
+  if(a==='rec'){var y=yoD(s.m);
+   if(s.rows.some(function(q){return q.m===s.m})){s.hint=tr('الوزن ده مسجل خلاص.','That load is already recorded.');return}
+   s.rows.push({m:s.m,y:y});s.hint='';return}
+ },
+ step:function(s,p,dt){},
+ reads:function(s,p){
+  var n=s.rows.length,Y=null;
+  if(n>=2){var sx=0,sy=0,sxx=0,sxy=0;
+   s.rows.forEach(function(q){var xx=q.m;var yy=q.y;sx+=xx;sy+=yy;sxx+=xx*xx;sxy+=xx*yy});
+   var sl=(n*sxy-sx*sy)/(n*sxx-sx*sx);
+   if(sl>0)Y=YO_G*YO_L*YO_L*YO_L/(4*Math.pow(YO_R,4)*sl)}
+  return [[tr('الوزن m','Load m'),f(s.m,0),'g'],
+   [tr('الانخفاض y0','Depression y0'),f(yoD(s.m)*10,2),'mm'],
+   [tr('طول الساق l','Rod length l'),f(YO_L,0),'cm'],
+   [tr('نصف القطر r','Radius r'),f(YO_R,2),'cm'],
+   [tr('عدد القياسات','Readings'),String(n),''],
+   [tr('معامل يونج Y','Young modulus Y'),Y==null?'...':(Y/1e12).toFixed(2)+'e12',tr('داين/سم²','dyn/cm²')]]},
+ touch:{down:function(s,p,x,y){},move:function(s,p,x,y){},up:function(s,p,x,y){},cancel:function(s,p){}},
+ draw:function(c,W,H,s,p){
+  grid(c,W,H);
+  var lx=W*.12,rx=W*.86,ry=H*.26,rr=7;
+  var d=yoD(s.m)/(YO_G*YO_L*YO_L*YO_L/(4*YO_Y*Math.pow(YO_R,4)))*1;
+  var dep=Math.min(H*.20,yoD(s.m)*14);
+  c.strokeStyle='#cfe0dd';c.lineWidth=5;c.beginPath();
+  c.moveTo(lx,ry);c.quadraticCurveTo((lx+rx)/2,ry+dep*2,rx,ry);c.stroke();
+  c.fillStyle='#ffd166';c.beginPath();c.moveTo(lx,ry);c.lineTo(lx-8,ry+16);c.lineTo(lx+8,ry+16);c.closePath();c.fill();
+  c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-8,ry+16);c.lineTo(rx+8,ry+16);c.closePath();c.fill();
+  var mx=(lx+rx)/2,my=ry+dep;
+  c.strokeStyle='#ffd166';c.lineWidth=2;c.beginPath();c.moveTo(mx,my);c.lineTo(mx,my+30);c.stroke();
+  c.fillStyle='#7b8590';c.fillRect(mx-16,my+30,32,22);
+  txt(c,f(s.m,0)+' g',mx,my+66,GOLD2,10.5);
+  var sx=W*.90;
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(sx,ry-10);c.lineTo(sx,ry+dep+10);c.stroke();
+  txt(c,tr('مقياس','scale'),sx+4,ry-14,MUT,8.5,'left');
+  txt(c,f(yoD(s.m)*10,2)+' mm',sx-6,ry+dep+24,MINT,9.5,'right');
+  var gx=W*.10,gy=H*.56,gw=W*.34,gh=H*.16;
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy+gh);c.lineTo(gx+gw,gy+gh);c.stroke();
+  var mmax=520,ymax=2.8;
+  for(var i=0;i<s.rows.length;i++){var q=s.rows[i];c.fillStyle=GOLD2;c.beginPath();c.arc(gx+gw*(q.m/mmax),gy+gh*(1-(q.y*10)/ymax),4,0,7);c.fill()}
+  c.fillStyle='#ff8a7a';c.beginPath();c.arc(gx+gw*(s.m/mmax),gy+gh*(1-Math.min(yoD(s.m)*10,ymax)/ymax),5,0,7);c.fill();
+  txt(c,'y0 (mm)',gx-2,gy-6,MUT,8.5,'right');txt(c,'m (g)',gx+gw/2,gy+gh+15,MUT,8.5);
+  var tx=W*.50,ty=H*.50,tw=W*.46,rh=16;
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty,tw,rh*4);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty,tw,rh*4);
+  txt(c,'m (g)',tx+tw*.25,ty+12,GOLD2,9);txt(c,'y0 (mm)',tx+tw*.75,ty+12,GOLD2,9);
+  for(var j=1;j<=3;j++){var rr2=s.rows[s.rows.length-j];if(!rr2)break;var yy=ty+rh*(j+1);
+   txt(c,f(rr2.m,0),tx+tw*.25,yy,INK,9.5);txt(c,f(rr2.y*10,2),tx+tw*.75,yy,INK,9.5)}
+  if(s.hint)txt(c,s.hint,W/2,H-32,'#ff9d8a',tr(9.2,8.8));
+  txt(c,'Y = m g l³ / 4 y0 r⁴',W/2,H-12,GOLD2,10.5);
+ },
+ });
+EXPL.young={ar:['<p>لو حمّلنا ساق أفقية على حاملين بوزن في النص، الساق بتنحني لتحت بمقدار y0 بيعتمد على الوزن وأبعاد الساق ومعامل يونج:</p><div class="formula">y0 = m g l³ / 4 Y r⁴</div><p>فرسم y0 مع m بيدي خط مستقيم ميله g l³/4 Y r⁴، ومنه نحسب Y.</p>','قس نصف قطر الساق r بالميكرومتر في أكتر من نقطة وخد المتوسط، وقس المسافة l بين حاملي السكينة. حط الساق أفقياً وعلّق الثقل في نصها بالظبط، صفّر المقياس عند m = 0، وبعدين زوّد الأوزان 100 جم كل مرة وسجّل الانخفاض y0. ارسم y0 مع m واحسب Y.'],en:['<p>A horizontal rod on two supports with a load at its midpoint bends by y0, which depends on the load, the rod dimensions and Young\'s modulus:</p><div class="formula">y0 = m g l³ / 4 Y r⁴</div><p>Plotting y0 against m gives a straight line of slope g l³/4 Y r⁴, which yields Y.</p>','Measure the rod radius r with the micrometer at several points and take the mean, and the distance l between the knife edges. Lay the rod horizontally and hang the weight hanger at its exact midpoint, zero the scale at m = 0, then add weights in 100 g steps and record the depression y0. Plot y0 against m and work out Y.']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
