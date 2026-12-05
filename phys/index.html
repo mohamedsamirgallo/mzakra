@@ -1222,6 +1222,70 @@ EXPS.push({id:'stokes',name:['لزوجة سائل بقانون ستوكس','Visc
  },
  });
 EXPL.stokes={ar:['<p>الكرة اللي بتقع في سائل لزج بتوصل لسرعة حدية ثابتة لما وزنها يبقى مساوي لقوة الطفو + مقاومة اللزوجة:</p><div class="formula">v = 2 r² (ρ − σ) g / 9η</div><p>فلو رسمنا v مع r² بنطلع خط مستقيم ميله 2(ρ−σ)g/9η، ومنه نحسب η.</p>','املأ الأنبوبة بالسائل، اختار خمس كور من نفس المادة وبأقطار مختلفة، وقس نصف قطر كل واحدة بالميكرومتر. علّم علامتين المسافة بينهم L = 20 سم (العلامة العليا تحت السطح بمسافة كفاية). أفلت الكرة من غير دفع، وشغّل الساعة لما تعدي العلامة العليا وأوقفها عند السفلى، وخد المتوسط من 5 محاولات، وبعدين ارسم v مع r².'],en:['<p>A sphere falling in a viscous liquid reaches a steady terminal velocity when its weight is balanced by buoyancy plus viscous drag:</p><div class="formula">v = 2 r² (ρ − σ) g / 9η</div><p>So a plot of v against r² is a straight line with slope 2(ρ−σ)g/9η, which gives η.</p>','Fill the tube with the liquid, pick five spheres of the same material with different diameters and measure each radius with the micrometer. Mark two positions L = 20 cm apart (the upper one well below the surface). Release the sphere without a push, start the stopwatch as its centre passes the upper mark and stop at the lower, take the mean of five runs, then plot v against r².']};
+/* ---- 16. التوصيل الحراري بطريقة سيرل ---- */
+var SE_D=10,SE_R=1.25,SE_T=[98,84,26,32],SE_M=63.3,SE_TT=60;
+function seA(){return Math.PI*SE_R*SE_R}
+EXPS.push({id:'searle',name:['التوصيل الحراري بطريقة سيرل','Thermal Conductivity by Searle\'s Method'],ratio:1.25,
+ ctl:[],
+ btns:[[['بخار + ماء تبريد','Steam and cooling water'],'heat'],[['سجّل القراءات','Record readings'],'rec'],[['جمّع الماء','Collect water'],'coll'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.th1===undefined){s.th1=25;s.th2=25;s.th3=25;s.th4=25;s.steady=false;s.m=null;s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.th1=25;s.th2=25;s.th3=25;s.th4=25;s.steady=false;s.m=null;s.hint='';return}
+  if(a==='heat'){s.on=true;s.hint=tr('استنى لحد ما القراءات تثبت.','Wait until the readings settle.');return}
+  if(a==='rec'){if(!s.steady){s.hint=tr('لسه مش في الحالة المستقرة.','Not at steady state yet.');return}
+   s.hint=tr('القراءات مسجلة، جمّع ماء التبريد.','Readings recorded, collect the cooling water.');return}
+  if(a==='coll'){if(!s.steady){s.hint=tr('سجّل القراءات الأول.','Record the readings first.');return}
+   s.m=SE_M;s.hint='';return}
+ },
+ step:function(s,p,dt){
+  if(!s.on)return;
+  var sp=6;
+  for(var i=0;i<4;i++){var tgt=SE_T[i];var k='th'+(i+1);
+   s[k]=s[k]+(tgt-s[k])*Math.min(1,dt*sp*.5)}
+  if(Math.abs(s.th1-SE_T[0])<.3&&Math.abs(s.th4-SE_T[3])<.3)s.steady=true;
+ },
+ reads:function(s,p){
+  var K=(s.m!=null)?(s.m*1*(s.th4-s.th3)*SE_D)/(seA()*(s.th1-s.th2)*SE_TT):null;
+  return [[tr('θ1 (البخار)','θ1 (steam)'),f(s.th1,1),'°C'],
+   [tr('θ2','θ2'),f(s.th2,1),'°C'],
+   [tr('θ3 (ماء داخل)','θ3 (water in)'),f(s.th3,1),'°C'],
+   [tr('θ4 (ماء خارج)','θ4 (water out)'),f(s.th4,1),'°C'],
+   [tr('كتلة الماء m','Water mass m'),s.m==null?'...':f(s.m,1),'g'],
+   [tr('المسافة d','Distance d'),f(SE_D,0),'cm'],
+   [tr('المساحة A','Area A'),f(seA(),2),'cm²'],
+   [tr('التوصيل الحراري K','Conductivity K'),K==null?'...':f(K,3),tr('كالوري/سم.ث.°','cal/cm·s·°C')]]},
+ touch:{down:function(s,p,x,y){},move:function(s,p,x,y){},up:function(s,p,x,y){},cancel:function(s,p){}},
+ draw:function(c,W,H,s,p){
+  grid(c,W,H);
+  var rx0=W*.10,rx1=W*.68,ry=H*.20,rh=H*.07;
+  var grd=c.createLinearGradient(rx0,0,rx1,0);
+  grd.addColorStop(0,'rgba(255,120,80,.65)');grd.addColorStop(.5,'rgba(214,150,90,.55)');grd.addColorStop(1,'rgba(120,180,200,.45)');
+  c.fillStyle=grd;c.fillRect(rx0,ry,rx1-rx0,rh);
+  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.strokeRect(rx0,ry,rx1-rx0,rh);
+  txt(c,tr('بخار','steam'),rx0-4,ry+rh/2+3,GOLD2,9,'right');
+  var ths=[s.th1,s.th2,s.th3,s.th4],xs=[.18,.42,.72,.92];
+  for(var i=0;i<4;i++){var tx=rx0+(rx1-rx0)*xs[i];
+   c.strokeStyle='#dfe7e4';c.lineWidth=2;c.beginPath();c.moveTo(tx,ry);c.lineTo(tx,ry-38);c.stroke();
+   c.fillStyle='#ff8a7a';c.beginPath();c.arc(tx,ry-44,7,0,7);c.fill();
+   var fh=26*Math.min(1,(ths[i]-20)/80);
+   c.fillStyle='rgba(255,138,122,.75)';c.fillRect(tx-2.5,ry-18,5,fh*.55);
+   txt(c,f(ths[i],1)+'°',tx,ry-58,GOLD2,9.5);txt(c,'θ'+(i+1),tx,ry+rh+14,MUT,9)}
+  var wx=rx1+8,wb=H*.52;
+  c.strokeStyle='#8fd3c8';c.lineWidth=2.5;c.beginPath();
+  for(var j=0;j<4;j++){c.moveTo(wx,ry+rh/2-j*0);c.lineTo(wx+10,ry+rh/2+j*9)}
+  c.stroke();
+  c.fillStyle='rgba(63,179,164,.22)';c.fillRect(W*.62,H*.30,W*.28,H*.14);
+  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.strokeRect(W*.62,H*.30,W*.28,H*.14);
+  var lv=H*.30+H*.14*(s.m==null?.12:Math.min(.9,.12+s.m/SE_M*.75));
+  c.fillStyle='rgba(63,179,164,.5)';c.fillRect(W*.62+3,lv,W*.28-6,H*.30+H*.14-lv-3);
+  txt(c,tr('ماء التبريد','cooling water'),W*.76,H*.30-8,MUT,9);
+  if(s.m!=null)txt(c,'m = '+f(s.m,1)+' g',W*.76,H*.30+H*.14+16,GOLD2,10);
+  txt(c,tr('d = 10 cm   r = 1.25 cm','d = 10 cm   r = 1.25 cm'),W/2,H*.62,INK,9.5);
+  if(s.hint)txt(c,s.hint,W/2,H-32,'#ff9d8a',tr(9.2,8.8));
+  txt(c,'K = m·sw·(θ4 − θ3)·d / A(θ1 − θ2)t',W/2,H-12,GOLD2,10);
+ },
+ });
+EXPL.searle={ar:['<p>الحرارة بتنتقل على طول ساق النحاس من الطرف الساخن للبارد بمعدل ثابت في الحالة المستقرة:</p><div class="formula">Q/t = K·A·(θ1 − θ2)/d</div><p>وفي نفس الوقت الماء بياخد: Q = m·sw·(θ4 − θ3)</p><div class="formula">K = m·sw·(θ4 − θ3)·d / A(θ1 − θ2)·t</div>','حط الترمومترات الأربعة في أماكنها، قس d وr واحسب A = πr². سخّن الطرف بالبخار وسيّر ماء تبريد بطيء في الملف، واستنى لحد ما القراءات تثبت وسجّل θ1..θ4. جمّع ماء خارج من الملف لفترة t = 60 ثانية ووزنه (m)، وبعدين احسب K.'],en:['<p>Heat travels along the copper rod from the hot end to the cold end at a steady rate once steady state is reached:</p><div class="formula">Q/t = K·A·(θ1 − θ2)/d</div><p>At the same time the water carries away: Q = m·sw·(θ4 − θ3)</p><div class="formula">K = m·sw·(θ4 − θ3)·d / A(θ1 − θ2)·t</div>','Place the four thermometers, measure d and r and find A = πr². Heat one end with steam and run a slow flow of cooling water through the coil, wait for steady state and record θ1..θ4. Collect the outflow for t = 60 s and weigh it (m), then work out K.']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
