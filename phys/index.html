@@ -835,6 +835,75 @@ EXPS.push({id:'jaeger',name:['التوتر السطحي (ياجر)','Surface Ten
 
 EXPL.sound={ar:['<p>الصوت موجة طولية بتنتشر في الهوا بسرعة v. لما الشوكة بتتطرق فوق أنبوب مقفول من تحت (سطح الماء)، الموجة بترتد وبتعمل موجة واقفة، والرنين بيحصل لما طول عمود الهوا يساوي ربع الطول الموجي.</p><div class="formula">v = f λ     ,     L₁ = λ/4 = v/(4f)</div><p>يعني لكل شوكة ترددها f في طول رنين أول L₁. ولو رسمنا L₁ مع 1/f، الميل بيساوي v/4:</p><div class="formula">v = 4 × slope</div>','اطرق شوكة 384 هرتز وارفع الأنبوب بالراحة لحد ما شدة الصوت توصل لأعلى قيمة، وسجّل الطول. كرّر مع كل تردد، وبعدين شوف v من ميل الرسم.'],en:['<p>Sound is a longitudinal wave travelling in air at speed v. With a tube closed at the bottom by the water surface, the wave reflects and forms a standing wave; resonance happens when the air column equals a quarter wavelength.</p><div class="formula">v = f λ     ,     L₁ = λ/4 = v/(4f)</div><p>So each fork of frequency f has a first resonance length L₁. A plot of L₁ against 1/f has slope v/4:</p><div class="formula">v = 4 × slope</div>','Strike the 384 Hz fork and raise the tube slowly until the loudness peaks, then record the length. Repeat for each frequency and read v from the slope.']};
 EXPL.jaeger={ar:['<p>سطح السائل بيتصرف كغشاء مشدود، والتوتر السطحي γ هو القوة على وحدة الطول. في طريقة ياجر بنكوّن فقاعة عند طرف شعيرة مغمورة لعمق h₁، وبنقيس فرق المانومتر h₂ لحظة ما الفقاعة تسيب.</p><div class="formula">h₂ = (d₁/d₂) h₁ + 2γ / (g d₂ r)</div><p>الميل بيساوي d₁/d₂، والجزء المقطوع b بيساوي 2γ/(g d₂ r)، يعني:</p><div class="formula">γ = b · g · d₂ · r / 2</div>','غيّر عمق الشعيرة h₁ وسجّل h₂ كل مرة، وبعدين اطلع الميل والجزء المقطوع، ومنهم γ. لو السائل ماء المفروض تطلع حوالي 72 داين/سم.'],en:['<p>A liquid surface behaves like a stretched membrane, and the surface tension γ is the force per unit length. In Jaeger\'s method a bubble is blown at the tip of a capillary dipped to a depth h₁, and the manometer difference h₂ is read just before the bubble breaks away.</p><div class="formula">h₂ = (d₁/d₂) h₁ + 2γ / (g d₂ r)</div><p>The slope is d₁/d₂ and the intercept b is 2γ/(g d₂ r), so:</p><div class="formula">γ = b · g · d₂ · r / 2</div>','Change the capillary depth h₁ and record h₂ each time, then take the slope and intercept and get γ. For water it should come out near 72 dyne/cm.']};
+/* ---- 10. الحرارة النوعية بالطريقة المختلطة ---- */
+var SH_MC=60,SH_SC=.093,SH_MW=100,SH_MS=50,SH_T1=25,SH_T2=98,SH_ST=.113,shG=null;
+function shT3(){var A=SH_MW*1+SH_MC*SH_SC,B=SH_MS*SH_ST;return (A*SH_T1+B*SH_T2)/(A+B)}
+EXPS.push({id:'specheat',name:['الحرارة النوعية','Specific Heat Capacity'],ratio:1.25,
+ ctl:[],
+ btns:[[['سخّن','Heat'],'heat'],[['افتح الأنبوب','Drop the balls'],'drop'],[['سجّل','Record'],'rec'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.th2===undefined){s.th2=SH_T1;s.th3=SH_T1;s.phase='idle';s.cx=0;s.dropped=false;s.rec=false;s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.th2=SH_T1;s.th3=SH_T1;s.phase='idle';s.cx=0;s.dropped=false;s.rec=false;s.hint='';s.drag=null;return}
+  if(a==='heat'){s.phase='heat';s.hint=tr('سخّن لحد ما الحرارة تثبت عند θ2.','Heat until the temperature settles at θ2.');return}
+  if(a==='drop'){
+   if(s.phase!=='heat'||s.th2<SH_T2-.5){s.hint=tr('سخّن الجسم لحد θ2 الأول.','Heat the solid to θ2 first.');return}
+   if(s.cx<.55){s.hint=tr('حرّك الكالوريمتر تحت الأنبوب الأول.','Move the calorimeter under the tube first.');return}
+   s.dropped=true;s.phase='mix';return}
+  if(a==='rec'){
+   if(!s.dropped){s.hint=tr('سخّن ونزّل الكور الأول.','Heat the solid and drop it first.');return}
+   s.rec=true;s.hint='';return}
+ },
+ step:function(s,p,dt){
+  if(s.phase==='heat'&&s.th2<SH_T2)s.th2=Math.min(SH_T2,s.th2+dt*26);
+  if(s.phase==='mix'){var t3=shT3();if(s.th3<t3)s.th3=Math.min(t3,s.th3+dt*4.5)}
+ },
+ reads:function(s,p){var sval=s.rec?((SH_MW*1+SH_MC*SH_SC)*(s.th3-SH_T1))/(SH_MS*(SH_T2-s.th3)):null;
+  return [[tr('حرارة الماء θ1','Water temperature θ1'),f(SH_T1,0),'°C'],
+   [tr('حرارة الجسم θ2','Solid temperature θ2'),f(s.th2,0),'°C'],
+   [tr('حرارة الخليط θ3','Mixture temperature θ3'),s.dropped?f(s.th3,1):'...','°C'],
+   [tr('الحرارة النوعية s','Specific heat s'),sval==null?'...':f(sval,3),tr('كالوري/جم°','cal/g°C')]]},
+ touch:{
+  down:function(s,p,x,y){var g=shG;if(!g)return;
+   if(Math.abs(x-g.calx)<50&&y>g.cyt-30&&y<g.cyb+10){s.drag={k:'cal',sx:x,c0:s.cx};return}},
+  move:function(s,p,x,y){var g=shG;if(!s.drag||!g)return;
+   s.cx=Math.max(0,Math.min(1,s.drag.c0+(x-s.drag.sx)/(g.W*.55)))},
+  up:function(s,p,x,y){s.drag=null},cancel:function(s,p){s.drag=null}
+ },
+ draw:function(c,W,H,s,p){
+  var hx=W*.24,ht=H*.10,hb=H*.50,hw=W*.13;
+  var calx=W*.28+s.cx*W*.52, cyt=H*.60,cyb=H*.76,cw=W*.30;
+  shG={hx:hx,ht:ht,hb:hb,calx:calx,cyt:cyt,cyb:cyb,W:W};
+  grid(c,W,H);
+  c.fillStyle='rgba(255,255,255,.05)';c.fillRect(hx-hw/2,ht,hw,hb-ht);
+  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.strokeRect(hx-hw/2,ht,hw,hb-ht);
+  var fh=(hb-ht)*(s.th2-SH_T1)/(SH_T2-SH_T1);
+  c.fillStyle=s.th2>60?'rgba(255,120,80,.35)':'rgba(255,255,255,.06)';
+  c.fillRect(hx-hw/2+3,hb-fh,hw-6,fh);
+  c.fillStyle='#ff9d5c';c.beginPath();c.moveTo(hx,hb+4);c.lineTo(hx-7,hb+20);c.lineTo(hx+7,hb+20);c.closePath();c.fill();
+  c.fillStyle='#ffd166';c.beginPath();c.moveTo(hx,hb+8);c.lineTo(hx-4,hb+18);c.lineTo(hx+4,hb+18);c.closePath();c.fill();
+  txt(c,'θ2 = '+f(s.th2,0)+'°',hx,hb+38,GOLD2,11);
+  c.strokeStyle='#cfe0dd';c.lineWidth=2;c.beginPath();c.moveTo(hx+hw/2+8,ht+8);c.lineTo(hx+hw/2+8,hb-6);c.stroke();
+  c.fillStyle='#ff8a7a';c.fillRect(hx+hw/2+6,hb-6-fh,4,fh);
+  c.fillStyle='rgba(63,179,164,.28)';c.fillRect(calx-cw/2,cyt+10,cw,cyb-cyt-10);
+  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2.5;c.beginPath();c.moveTo(calx-cw/2,cyt);c.lineTo(calx-cw/2,cyb);c.lineTo(calx+cw/2,cyb);c.lineTo(calx+cw/2,cyt);c.stroke();
+  var tt=s.dropped?s.th3:SH_T1,th=(cyb-cyt-6)*(tt-SH_T1)/(SH_T2-SH_T1);
+  c.strokeStyle='#cfe0dd';c.lineWidth=2;c.beginPath();c.moveTo(calx+8,cyt-14);c.lineTo(calx+8,cyb-8);c.stroke();
+  c.fillStyle='#ff8a7a';c.fillRect(calx+6,cyb-8-th,4,th);
+  txt(c,'θ1 = '+f(SH_T1,0)+'°',calx-cw/2,cyb+16,MUT,10,'left');
+  if(s.dropped){for(var i=0;i<5;i++){c.fillStyle='#7b8590';c.beginPath();c.arc(calx-cw/4+i*cw/8,cyb-9,4,0,7);c.fill()}}
+  if(!s.dropped&&s.cx<.55)txt(c,tr('اسحب الكالوريمتر تحت الأنبوب','Drag the calorimeter under the tube'),calx,cyt-24,MUT,tr(9.5,9));
+  var tx=W*.04,tw2=W*.92,ty2=H-108,rh=14;
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty2,tw2,rh*4);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty2,tw2,rh*4);
+  var cols=[tx+tw2*.25,tx+tw2*.75],rows=[[tr('كتلة الكالوريمتر mc','Calorimeter mc'),f(SH_MC,0)+' g'],
+   [tr('كتلة الماء mw','Water mw'),f(SH_MW,0)+' g'],[tr('كتلة الجسم ms','Solid ms'),f(SH_MS,0)+' g']];
+  for(var j=0;j<3;j++){var yy=ty2+rh*(j+1.72);
+   txt(c,rows[j][0],cols[0],yy,INK,9,'center');txt(c,rows[j][1],cols[1],yy,MINT,9.5,'center')}
+  if(s.hint)txt(c,s.hint,W/2,H-36,'#ff9d8a',tr(9.2,8.8));
+  txt(c,'s = (mw·sw + mc·sc)(θ3 − θ1) / ms(θ2 − θ3)',W/2,H-14,GOLD2,10.5);
+ },
+ });
+EXPL.specheat={ar:['<p>لو حطينا جسم ساخن في ماء بارد، الحرارة اللي بيسيبها الجسم بتساوي الحرارة اللي بياخدها الماء والكالوريمتر، لحد ما الاتنين يوصلوا لنفس الحرارة θ3.</p><div class="formula">ms·s·(θ2 − θ3) = (mw·sw + mc·sc)(θ3 − θ1)</div><div class="formula">s = (mw·sw + mc·sc)(θ3 − θ1) / ms(θ2 − θ3)</div><p>حيث sw = 1 للماء، وsc = 0.093 للنحاس.</p>','سخّن الجسم في المسخن لحد 98°، وحرّك الكالوريمتر تحته، وبعدين نزّل الكور في الماء وقلّب. سجّل θ3 واحسب s.'],en:['<p>If a hot solid is dropped into cold water, the heat it loses equals the heat the water and the calorimeter gain, until both reach the same temperature θ3.</p><div class="formula">ms·s·(θ2 − θ3) = (mw·sw + mc·sc)(θ3 − θ1)</div><div class="formula">s = (mw·sw + mc·sc)(θ3 − θ1) / ms(θ2 − θ3)</div><p>with sw = 1 for water and sc = 0.093 for copper.</p>','Heat the solid in the hypsometer to 98°, slide the calorimeter under it, then drop the balls into the water and stir. Record θ3 and work out s.']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
