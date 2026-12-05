@@ -158,26 +158,84 @@ var EXPL={"pendulum": {"ar": ["<p>البندول البسيط كتلة صغير�
 var S={};
 var EXPS=[];
 
-/* ---- 1. البندول ---- */
-EXPS.push({id:'pendulum',name:['البندول البسيط','Simple Pendulum'],ratio:.95,
+/* ---- 1. البندول: اسحب الكرة وسيبها، ووقّت 20 ذبذبة ---- */
+var PD_G=9.81, pdG=null;
+function pdSlope(s){var xs=[],ys=[],i;
+ for(i=0;i<s.rows.length;i++){var r=s.rows[i];if(r.L&&r.T2){xs.push(r.L);ys.push(r.T2)}}
+ if(xs.length<2)return null;var n=xs.length,sx=0,sy=0,sxx=0,sxy=0;
+ for(i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i]}
+ var den=n*sxx-sx*sx;if(Math.abs(den)<1e-9)return null;var sl=(n*sxy-sx*sy)/den;return sl>0?sl:null}
+EXPS.push({id:'pendulum',name:['البندول البسيط','Simple Pendulum'],ratio:1.15,
  ctl:[
   {id:'L',label:['طول الخيط','String length'],min:.2,max:2,step:.05,val:1,unit:['م','m'],d:2},
-  {id:'A',label:['زاوية الإزاحة','Release angle'],min:5,max:60,step:1,val:15,unit:'°',d:0},
   {id:'g',label:['مكان التجربة','Location'],type:'select',opts:[[['الأرض (9.81)','Earth (9.81)'],9.81],[['القمر (1.62)','Moon (1.62)'],1.62],[['المريخ (3.71)','Mars (3.71)'],3.71],[['المشتري (24.8)','Jupiter (24.8)'],24.8]],val:9.81}],
- btns:[[['إعادة التشغيل','Restart'],'reset']],
- reset:function(s,p){s.th=p.A*PI/180;s.w=0;s.t=0;s.cross=[]},
- step:function(s,p,dt){var n=20,h=dt/n;for(var i=0;i<n;i++){var a=-(p.g/p.L)*Math.sin(s.th);s.w+=a*h;var nt=s.th+s.w*h;if(s.th<0&&nt>=0){s.cross.push(s.t+h*(-s.th)/(nt-s.th));if(s.cross.length>8)s.cross.shift()}s.th=nt;s.t+=h}},
- per:function(s){var c=s.cross;if(c.length<2)return null;return (c[c.length-1]-c[0])/(c.length-1)},
- reads:function(s,p){var T=this.per(s),Tt=2*PI*Math.sqrt(p.L/p.g);var gc=T?4*PI*PI*p.L/(T*T):null;
-  return [[tr('الزمن الدوري المقاس (T)','Measured period (T)'),T?f(T,3):'...',tr('ث','s')],[tr('الزمن الدوري بالقانون','Period from formula'),f(Tt,3),tr('ث','s')],[tr('g المحسوبة من التجربة','g from the experiment'),gc?f(gc,2):'...',tr('م/ث²','m/s²')],[tr('عدد الذبذبات','Oscillations counted'),f(Math.max(0,s.cross.length-1),0),'']]},
- draw:function(c,W,H,s,p){grid(c,W,H);var px=W/2,py=26,sc=(H-70)/2.1,Lp=p.L*sc;
-  c.strokeStyle='rgba(255,255,255,.12)';c.setLineDash([4,5]);c.beginPath();c.moveTo(px,py);c.lineTo(px,py+Lp+30);c.stroke();
-  var am=p.A*PI/180;[-am,am].forEach(function(a){c.beginPath();c.moveTo(px,py);c.lineTo(px+Math.sin(a)*Lp,py+Math.cos(a)*Lp);c.stroke()});c.setLineDash([]);
-  c.strokeStyle='rgba(126,232,214,.25)';c.lineWidth=1.5;c.beginPath();c.arc(px,py,Lp,PI/2-am,PI/2+am);c.stroke();
-  var bx=px+Math.sin(s.th)*Lp,by=py+Math.cos(s.th)*Lp;c.strokeStyle='#cfe0dd';c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.stroke();
-  c.fillStyle='#2a3a3a';c.fillRect(px-40,py-8,80,8);
-  var g=c.createRadialGradient(bx-4,by-4,2,bx,by,15);g.addColorStop(0,GOLD2);g.addColorStop(1,GOLD);c.fillStyle=g;c.beginPath();c.arc(bx,by,14,0,7);c.fill();
-  txt(c,tr('ساعة التوقيت: ','Stopwatch: ')+f(s.t,1)+tr(' ث',' s'),W-10,H-10,MINT,12,'right');txt(c,'L = '+f(p.L,2)+tr(' م',' m'),10,H-10,MUT,12,'left')},
+ btns:[[['سجّل القراءة','Record reading'],'rec'],[['ابدأ التوقيت','Start timing'],'tim'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(!s.rows){s.rows=[];s.th=0;s.w=0;s.t=0;s.t20=0;s.timer=null;s.drag=null;s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.rows=[];s.th=0;s.w=0;s.t=0;s.t20=0;s.timer=null;s.drag=null;s.hint='';return}
+  if(a==='tim'){s.timer={c:0,t0:null,clock:0,prev:null,on:true};s.t20=0;s.hint=tr('سيب الكرة تتذبذب، العدّاد شغال.','Let the bob swing, the counter is running.');return}
+  if(a==='rec'){
+   if(!s.t20){s.hint=tr('وقّت 20 ذبذبة الأول.','Time 20 swings first.');return}
+   var T=s.t20/20;
+   s.rows.push({L:p.L,T20:s.t20,T:T,T2:T*T});
+   if(s.rows.length>4)s.rows.shift();
+   s.hint='';return}
+ },
+ step:function(s,p,dt){
+  var n=12,h=dt/n,i;
+  if(!s.drag){
+   for(i=0;i<n;i++){var a=-(p.g/p.L)*Math.sin(s.th)-0.02*s.w;s.w+=a*h;s.th+=s.w*h}
+   s.t+=dt;
+   if(s.timer&&s.timer.on){s.timer.clock+=dt;
+    var pr=s.timer.prev==null?s.th:s.timer.prev;
+    if(pr<=0&&s.th>0){s.timer.c++;if(s.timer.c===1)s.timer.t0=s.timer.clock;
+     if(s.timer.c===21){s.t20=s.timer.clock-s.timer.t0;s.timer.on=false}}
+    s.timer.prev=s.th}}
+ },
+ reads:function(s,p){var sl=pdSlope(s),gv=sl?4*PI*PI/sl:null,T=s.t20?s.t20/20:null;
+  return [[tr('طول الخيط L','String length L'),f(p.L,2),tr('م','m')],
+   [tr('الزمن الدوري T','Period T'),T==null?'...':f(T,3),tr('ث','s')],
+   [tr('T²','T²'),T==null?'...':f(T*T,3),tr('ث²','s²')],
+   [tr('g من الرسم','g from the graph'),gv==null?'...':f(gv,2),tr('م/ث²','m/s²')],
+   [tr('عدد الذبذبات','Oscillations counted'),f(s.timer?Math.max(0,Math.min(20,s.timer.c-(s.timer.c>0?1:0))):0,0),'']]},
+ touch:{
+  down:function(s,p,x,y){var g=pdG;if(!g)return;
+   if(Math.hypot(x-g.bx,y-g.by)<34){s.drag={k:'bob'};s.timer=null;s.t20=0;return}},
+  move:function(s,p,x,y){var g=pdG;if(!s.drag||!g)return;
+   var a=Math.atan2(x-g.px,y-g.py);s.th=Math.max(-1.05,Math.min(1.05,a));s.w=0;s.t=0},
+  up:function(s,p,x,y){if(!s.drag)return;s.drag=null;s.w=0;s.t=0},
+  cancel:function(s,p){s.drag=null}
+ },
+ draw:function(c,W,H,s,p){var px=W/2,py=26,sc=(H-195)/2.05,Lp=p.L*sc;
+  var bx=px+Math.sin(s.th)*Lp,by=py+Math.cos(s.th)*Lp;pdG={px:px,py:py,bx:bx,by:by,Lp:Lp};
+  grid(c,W,H);
+  c.strokeStyle='rgba(255,255,255,.12)';c.setLineDash([4,5]);c.beginPath();c.moveTo(px,py);c.lineTo(px,py+Lp+26);c.stroke();c.setLineDash([]);
+  c.strokeStyle='rgba(126,232,214,.35)';c.lineWidth=1.5;c.beginPath();c.arc(px,py,Lp*.55,PI/2-0.26,PI/2+0.26);c.stroke();
+  txt(c,'15°',px+Math.sin(0.26)*Lp*.55+6,py+Math.cos(0.26)*Lp*.55,MUT,9,'left');
+  txt(c,'-15°',px-Math.sin(0.26)*Lp*.55-6,py+Math.cos(0.26)*Lp*.55,MUT,9,'right');
+  c.fillStyle='#2a3a3a';c.fillRect(px-46,py-10,92,9);
+  c.strokeStyle='#cfe0dd';c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.stroke();
+  var g2=c.createRadialGradient(bx-4,by-4,2,bx,by,15);g2.addColorStop(0,GOLD2);g2.addColorStop(1,GOLD);
+  c.fillStyle=g2;c.beginPath();c.arc(bx,by,14,0,7);c.fill();
+  if(s.drag){c.strokeStyle=MINT;c.lineWidth=2;c.beginPath();c.arc(bx,by,19,0,7);c.stroke()}
+  txt(c,'L = '+f(p.L,2)+tr(' م',' m'),10,py-10,MUT,11,'left');
+  txt(c,'θ = '+f(Math.abs(s.th*180/PI),0)+'°',10,py+6,Math.abs(s.th)>0.26?'#ff9d8a':MUT,11,'left');
+  if(Math.abs(s.th)>0.26)txt(c,tr('الزاوية كبيرة، القانون بيشتغل مع الزوايا الصغيرة','Large angle, the formula needs a small angle'),W/2,py+30,'#ff9d8a',tr(9.5,9));
+  var tx=W*.04,tw2=W*.92,ty2=H-142,rh=15,cols=[tx+tw2*.14,tx+tw2*.42,tx+tw2*.66,tx+tw2*.88];
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty2,tw2,rh*5);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty2,tw2,rh*5);
+  var hd=['L (m)','T20 (s)','T (s)','T² (s²)'];
+  for(var i2=0;i2<4;i2++)txt(c,hd[i2],cols[i2],ty2+rh*.72,MUT,9,'center');
+  for(var j=0;j<4;j++){var r=s.rows[j],yy=ty2+rh*(j+1.72);
+   txt(c,r?f(r.L,2):'-',cols[0],yy,r?INK:MUT,9.5,'center');
+   txt(c,r?f(r.T20,2):'-',cols[1],yy,r?INK:MUT,9.5,'center');
+   txt(c,r?f(r.T,3):'-',cols[2],yy,r?INK:MUT,9.5,'center');
+   txt(c,r?f(r.T2,3):'-',cols[3],yy,r?MINT:MUT,9.5,'center')}
+  txt(c,tr('اسحب الكرة لزاوية صغيرة وسيبها، وبعدين ابدأ التوقيت','Drag the bob to a small angle, let go, then start the timing'),W/2,ty2-12,MUT,tr(9.5,9));
+  if(s.hint)txt(c,s.hint,W/2,H-52,'#ff9d8a',tr(9.5,9));
+  txt(c,tr('ساعة التوقيت: ','Stopwatch: ')+f(s.timer?s.timer.clock:0,1)+tr(' ث',' s'),W-10,H-14,MINT,11,'right');
+  txt(c,'T = 2π √(L/g)',W/2,H-14,GOLD2,11);
+ },
  });
 
 /* ---- 2. قانون أوم ---- */
