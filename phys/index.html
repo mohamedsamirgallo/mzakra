@@ -1156,6 +1156,72 @@ EXPS.push({id:'freezing',name:['درجة انصهار الشمع','Freezing Poin
  },
  });
 EXPL.freezing={ar:['<p>لما الشمع يبرد، حرارته تقل لحد ما يوصل لدرجة الانصهار، وبعدين تفضل ثابتة فترة (الحرارة الكامنة بتطلع) لحد ما يتجمد كله، وبعدها ترجع تقل تاني.</p><p>درجة الانصهار هي متوسط الجزء الثابت من المنحنى.</p>','سخّن أنبوبة الشمع في حمام مائي لحد ما يدوب خالص، شيلها وثبتها في حامل بعيد عن الهوا، وسجّل الحرارة كل دقيقة لحد 40°. ارسم θ مع الزمن وحدد الجزء الثابت.'],en:['<p>As the wax cools its temperature falls until it reaches the freezing point, then stays flat for a while (latent heat is released) until it has all solidified, and then falls again.</p><p>The freezing point is the mean of the flat part of the curve.</p>','Heat the wax tube in a water bath until fully melted, remove it, fix it on a stand away from draughts, and record the temperature every minute down to 40°. Plot θ against time and pick out the flat part.']};
+/* ---- 15. معامل اللزوجة بقانون ستوكس ---- */
+var ST_L=20,ST_RHO=7.8,ST_SIG=1.26,ST_ETA=8.3,stG=null;
+function stV(r){return 2*r*r*(ST_RHO-ST_SIG)*980/(9*ST_ETA)}
+EXPS.push({id:'stokes',name:['لزوجة سائل بقانون ستوكس','Viscosity by Stokes\' Law'],ratio:1.25,
+ ctl:[{id:'r',label:['نصف قطر الكرة (سم)','Sphere radius (cm)'],type:'select',opts:[['0.10','0.1'],['0.15','0.15'],['0.20','0.2'],['0.25','0.25'],['0.30','0.3']],val:0.15}],
+ btns:[[['أفلت الكرة','Release the sphere'],'rel'],[['سجّل','Record'],'rec'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.y===undefined){s.y=0;s.t=0;s.rows=[];s.run=false;s.done=false;s.tm=null;s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.y=0;s.t=0;s.rows=[];s.run=false;s.done=false;s.tm=null;s.t0=null;s.hint='';return}
+  if(a==='rel'){s.y=0;s.t=0;s.run=true;s.done=false;s.tm=null;s.t0=null;s.hint=tr('عدّت علامة البداية، الساعة شغالة.','Past the upper mark, the clock is running.');return}
+  if(a==='rec'){
+   if(!s.done){s.hint=tr('استنى الكرة تعدّي العلامتين.','Wait until the sphere passes both marks.');return}
+   var r=p.r,v=ST_L/s.tm;
+   if(s.rows.some(function(q){return Math.abs(q.r-r)<1e-6})){s.hint=tr('سجلت الكرة دي خلاص، جرّب قطر تاني.','This sphere is already recorded, try another radius.');return}
+   s.rows.push({r:r,r2:r*r,t:s.tm,v:v});s.hint='';s.done=false;s.y=0;s.t=0;return}
+ },
+ step:function(s,p,dt){
+  if(!s.run)return;
+  var SP=4,v=stV(p.r);
+  var dts=dt*SP;
+  s.t+=dts;s.y+=v*dts*0.044;
+  if(s.t0==null&&s.y>=0.06)s.t0=s.t;
+  if(s.y>=0.94){s.run=false;s.done=true;s.tm=ST_L/v;s.y=0.94}
+ },
+ reads:function(s,p){
+  var r=p.r,r2=r*r,v=stV(r);
+  var n=s.rows.length,slope=null,eta=null;
+  if(n>=2){var sx=0,sy=0,sxx=0,sxy=0;s.rows.forEach(function(q){sx+=q.r2;sy+=q.v;sxx+=q.r2*q.r2;sxy+=q.r2*q.v});
+   slope=(n*sxy-sx*sy)/(n*sxx-sx*sx);if(slope>0)eta=2*(ST_RHO-ST_SIG)*980/(9*slope)}
+  return [[tr('نصف القطر r','Radius r'),f(r,2),'cm'],
+   [tr('مربع نصف القطر r²','r²'),f(r2,4),'cm²'],
+   [tr('الزمن t','Time t'),s.tm==null?'...':f(s.tm,2),'s'],
+   [tr('السرعة الحدية v','Terminal velocity v'),s.tm==null?'...':f(ST_L/s.tm,3),'cm/s'],
+   [tr('عدد القياسات','Readings'),String(n),''],
+   [tr('الميل','Slope'),slope==null?'...':f(slope,4),''],
+   [tr('اللزوجة η','Viscosity η'),eta==null?'...':f(eta,2),tr('بواز','poise')]]},
+ touch:{down:function(s,p,x,y){var g=stG;if(!g||s.run)return;if(Math.abs(x-g.tx)<40&&y>g.ty0-40&&y<g.ty1+40){s.drag={sy:y,y0:s.y}}},
+  move:function(s,p,x,y){var g=stG;if(!s.drag||!g)return;s.y=Math.max(0,Math.min(.3,s.drag.y0+(y-s.drag.sy)/(g.ty1-g.ty0)))},
+  up:function(s,p,x,y){s.drag=null},cancel:function(s,p){s.drag=null}},
+ draw:function(c,W,H,s,p){
+  grid(c,W,H);
+  var tx=W*.30,ty0=H*.08,ty1=H*.52,tw=W*.16;
+  stG={tx:tx,ty0:ty0,ty1:ty1};
+  c.fillStyle='rgba(63,179,164,.16)';c.fillRect(tx-tw/2,ty0,tw,ty1-ty0);
+  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.strokeRect(tx-tw/2,ty0,tw,ty1-ty0);
+  c.strokeStyle='#ffd166';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(tx-tw/2-6,ty0+18);c.lineTo(tx+tw/2+6,ty0+18);c.stroke();
+  c.beginPath();c.moveTo(tx-tw/2-6,ty1-10);c.lineTo(tx+tw/2+6,ty1-10);c.stroke();
+  txt(c,tr('علامة أعلى','upper mark'),tx+tw/2+10,ty0+21,MUT,8,'left');
+  txt(c,tr('علامة أسفل','lower mark'),tx+tw/2+10,ty1-7,MUT,8,'left');
+  var py=ty0+18+(ty1-10-ty0-18)*s.y,rr=6+p.r*30;
+  c.fillStyle='#dfe7e4';c.beginPath();c.arc(tx,py,rr,0,7);c.fill();
+  txt(c,'L = 20 cm',tx-tw/2-4,(ty0+ty1)/2,MUT,9,'right');
+  txt(c,'t = '+(s.tm==null?f(s.t,2):f(s.tm,2))+' s',tx,ty1+24,GOLD2,11);
+  var rx=W*.62,ry=H*.14,rw=W*.32,rh=H*.34;
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(rx,ry);c.lineTo(rx,ry+rh);c.lineTo(rx+rw,ry+rh);c.stroke();
+  var rmax=.09,vmax=8;
+  for(var i=0;i<s.rows.length;i++){var q=s.rows[i];c.fillStyle=GOLD2;c.beginPath();c.arc(rx+rw*(q.r2/rmax),ry+rh*(1-q.v/vmax),4,0,7);c.fill()}
+  var cv=stV(p.r);c.fillStyle='#ff8a7a';c.beginPath();c.arc(rx+rw*(p.r*p.r/rmax),ry+rh*(1-Math.min(cv,vmax)/vmax),5,0,7);c.fill();
+  txt(c,'v (cm/s)',rx-2,ry-6,MUT,8.5,'right');txt(c,'r² (cm²)',rx+rw/2,ry+rh+15,MUT,8.5);
+  txt(c,'ρ = 7.8   σ = 1.26   η = 8.3 poise',W/2,H*.60,INK,9.5);
+  if(s.hint)txt(c,s.hint,W/2,H-32,'#ff9d8a',tr(9.2,8.8));
+  txt(c,'η = 2(ρ − σ)g / 9 × slope',W/2,H-12,GOLD2,10.5);
+ },
+ });
+EXPL.stokes={ar:['<p>الكرة اللي بتقع في سائل لزج بتوصل لسرعة حدية ثابتة لما وزنها يبقى مساوي لقوة الطفو + مقاومة اللزوجة:</p><div class="formula">v = 2 r² (ρ − σ) g / 9η</div><p>فلو رسمنا v مع r² بنطلع خط مستقيم ميله 2(ρ−σ)g/9η، ومنه نحسب η.</p>','املأ الأنبوبة بالسائل، اختار خمس كور من نفس المادة وبأقطار مختلفة، وقس نصف قطر كل واحدة بالميكرومتر. علّم علامتين المسافة بينهم L = 20 سم (العلامة العليا تحت السطح بمسافة كفاية). أفلت الكرة من غير دفع، وشغّل الساعة لما تعدي العلامة العليا وأوقفها عند السفلى، وخد المتوسط من 5 محاولات، وبعدين ارسم v مع r².'],en:['<p>A sphere falling in a viscous liquid reaches a steady terminal velocity when its weight is balanced by buoyancy plus viscous drag:</p><div class="formula">v = 2 r² (ρ − σ) g / 9η</div><p>So a plot of v against r² is a straight line with slope 2(ρ−σ)g/9η, which gives η.</p>','Fill the tube with the liquid, pick five spheres of the same material with different diameters and measure each radius with the micrometer. Mark two positions L = 20 cm apart (the upper one well below the surface). Release the sphere without a push, start the stopwatch as its centre passes the upper mark and stop at the lower, take the mean of five runs, then plot v against r².']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
