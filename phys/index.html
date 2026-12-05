@@ -1025,6 +1025,72 @@ EXPS.push({id:'joule',name:['المكافئ الميكانيكي للحرارة'
  },
  });
 EXPL.joule={ar:['<p>الطاقة الكهربية اللي بتتحول لحرارة بتساوي الحرارة اللي بياخدها الماء والكالوريمتر:</p><div class="formula">V·I·t = (mw·cw + mc·cc)·ΔT · J</div><div class="formula">J = V·I·t / [(mw·cw + mc·cc)·ΔT]</div><p>والقيمة المعروفة J ≈ 4.18 جول/كالوري.</p>','وصّل الدائرة، وزن الكالوريمتر mc وضيف ماء ووزن mw، سجّل Ti، اضبط V = ثابت وI = 1 أمبير بالريوستات، وشغّل الساعة مع التيار. سجّل الزمن اللي الحرارة فيه تزيد حوالي 5°، واحسب J.'],en:['<p>The electrical energy converted to heat equals the heat taken by the water and the calorimeter:</p><div class="formula">V·I·t = (mw·cw + mc·cc)·ΔT · J</div><div class="formula">J = V·I·t / [(mw·cw + mc·cc)·ΔT]</div><p>The accepted value is J ≈ 4.18 J/cal.</p>','Connect the circuit, weigh the calorimeter mc and the water mw, note Ti, keep I = 1 A and set V with the rheostat, and start the stopwatch with the current. Record the time for a rise of about 5°, then work out J.']};
+/* ---- 13. قنينة الكثافة والتمدد الظاهري ---- */
+var DN_M0=35.0,DN_V=50.0,DN_T1=25,DN_T2=90,DN_RHO=.98,DN_GA=.00038;
+function dnM1(){return DN_M0+DN_V*DN_RHO}
+function dnM2(){return dnM1()*(1-DN_GA*(DN_T2-DN_T1))}
+EXPS.push({id:'density',name:['قنينة الكثافة','Density Bottle'],ratio:1.25,
+ ctl:[],
+ btns:[[['وزن القنينة فاضية','Weigh empty'],'m'],[['املأ ووزن','Fill and weigh'],'fill'],[['سخّن','Heat to θ2'],'heat'],[['جفّف ووزن','Dry and weigh'],'dry'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.m0===undefined){s.m0=null;s.m1=null;s.m2=null;s.th=DN_T1;s.phase='idle';s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.m0=null;s.m1=null;s.m2=null;s.th=DN_T1;s.phase='idle';s.hint='';return}
+  if(a==='m'){s.m0=DN_M0;s.phase='weighed';s.hint=tr('القنينة فاضية وجافة. املأها بالسائل وسدها بمحبس شعري.','Empty dry bottle weighed. Fill it and close with the capillary stopper.');return}
+  if(a==='fill'){if(s.m0==null){s.hint=tr('وزن القنينة فاضية الأول.','Weigh the empty bottle first.');return}
+   s.m1=dnM1();s.th=DN_T1;s.phase='filled';s.hint=tr('خدها من الحمام الحراري وجففها من بره ووزنها.','Take it from the bath, dry it outside and weigh it.');return}
+  if(a==='heat'){if(s.m1==null){s.hint=tr('املأ القنينة ووزنها الأول.','Fill and weigh the bottle first.');return}
+   s.th=DN_T2;s.phase='heated';s.hint=tr('السائل الزيادة خرج من المحبس الشعري. جفف ووزن.','The excess escaped through the capillary. Dry it and weigh.');return}
+  if(a==='dry'){if(s.phase!=='heated'){s.hint=tr('سخّن القنينة لـ θ2 الأول.','Heat the bottle to θ2 first.');return}
+   s.m2=dnM2();s.phase='done';s.hint='';return}
+ },
+ step:function(s,p,dt){},
+ reads:function(s,p){
+  var ga=(s.m2!=null&&s.m1)?(s.m1-s.m2)/(s.m1*(DN_T2-DN_T1)):null;
+  var rho=(s.m1!=null)?(s.m1-DN_M0)/DN_V:null;
+  return [[tr('كتلة القنينة m','Bottle mass m'),s.m0==null?'...':f(s.m0,2),'g'],
+   [tr('الحرارة θ1','Temperature θ1'),f(DN_T1,0),'°C'],
+   [tr('الكتلة m1','Mass m1'),s.m1==null?'...':f(s.m1,2),'g'],
+   [tr('الحرارة θ2','Temperature θ2'),s.phase==='heated'||s.phase==='done'?f(DN_T2,0):'...','°C'],
+   [tr('الكتلة m2','Mass m2'),s.m2==null?'...':f(s.m2,2),'g'],
+   [tr('الكثافة d','Density d'),rho==null?'...':f(rho,3),tr('جم/سم³','g/cm³')],
+   [tr('التمدد الظاهري γa','Apparent expansion γa'),ga==null?'...':f(ga,6),tr('لكل °','per °C')]]},
+ touch:{down:function(s,p,x,y){},move:function(s,p,x,y){},up:function(s,p,x,y){},cancel:function(s,p){}},
+ draw:function(c,W,H,s,p){
+  grid(c,W,H);
+  var panY=H*.34,panX=W*.30,panW=W*.30;
+  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2.5;
+  c.beginPath();c.moveTo(panX-panW/2,panY);c.lineTo(panX+panW/2,panY);c.stroke();
+  c.beginPath();c.moveTo(panX,panY);c.lineTo(panX,panY+40);c.stroke();
+  c.beginPath();c.moveTo(panX-24,panY+40);c.lineTo(panX+24,panY+40);c.stroke();
+  var bt=panY-6,bh=H*.16,bw=W*.10;
+  c.fillStyle=s.m1!=null?'rgba(63,179,164,.30)':'rgba(255,255,255,.06)';
+  c.fillRect(panX-bw/2,bt-bh,bw,bh);
+  c.strokeStyle='#cfe0dd';c.lineWidth=2;c.strokeRect(panX-bw/2,bt-bh,bw,bh);
+  c.fillStyle='#ffd166';c.fillRect(panX-3,bt-bh-14,6,14);
+  c.strokeStyle='#ffd166';c.lineWidth=2;c.beginPath();c.moveTo(panX,bt-bh-14);c.lineTo(panX+14,bt-bh-24);c.stroke();
+  txt(c,tr('القنينة','bottle'),panX,panY+60,MUT,9);
+  txt(c,s.m0==null?'--':f(s.m0,2)+' g',panX+W*.22,panY-4,GOLD2,12);
+  var bx=W*.60,by=H*.10,bw2=W*.32,bh2=H*.22;
+  c.fillStyle='rgba(63,179,164,.16)';c.fillRect(bx,by+bh2*.25,bw2,bh2*.75);
+  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2;c.strokeRect(bx,by,bw2,bh2);
+  var lvl=by+bh2*.25+bh2*.75*(1-(s.th-DN_T1)/(DN_T2-DN_T1));
+  c.fillStyle='rgba(255,138,122,.35)';c.fillRect(bx+3,lvl,bw2-6,by+bh2-lvl-3);
+  txt(c,tr('حمام مائي','water bath'),bx+bw2/2,by+bh2+18,MUT,9);
+  txt(c,'θ = '+f(s.th,0)+'°',bx+bw2/2,by-8,GOLD2,11);
+  var tx=W*.06,tw=W*.88,ty=H*.50,rh=17;
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty,tw,rh*4);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty,tw,rh*4);
+  var c1=tx+tw*.30,c2=tx+tw*.78;
+  txt(c,tr('القياس','reading'),c1,ty+12,GOLD2,9);txt(c,tr('القيمة','value'),c2,ty+12,GOLD2,9);
+  var rows=[[tr('m (فاضية)','m (empty)'),s.m0==null?'--':f(s.m0,2)+' g'],
+   [tr('m1 عند θ1','m1 at θ1'),s.m1==null?'--':f(s.m1,2)+' g'],
+   [tr('m2 عند θ2','m2 at θ2'),s.m2==null?'--':f(s.m2,2)+' g']];
+  for(var j=0;j<3;j++){var yy=ty+rh*(j+1.85);txt(c,rows[j][0],c1,yy,INK,9);txt(c,rows[j][1],c2,yy,MINT,9.5)}
+  if(s.hint)txt(c,s.hint,W/2,H-32,'#ff9d8a',tr(9.2,8.8));
+  txt(c,'γa = (m1 − m2) / m1(θ2 − θ1)',W/2,H-12,GOLD2,10.5);
+ },
+ });
+EXPL.density={ar:['<p>لو ملينا قنينة بسائل وسخّناها، السائل بيتمدد أكتر من الزجاج فبيزيد حجمه ويطلع جزء من المحبس الشعري، فالكتلة بتقل:</p><div class="formula">γa = (m1 − m2) / m1(θ2 − θ1)</div><div class="formula">γR = γv + γa</div><p>والكثافة عند θ1: d = (m1 − m) / V.</p>','وزن القنينة الفاضية الجافة (m)، املأها بالسائل وسدها بالمحبس الشعري، حطها في حمام مائي عند θ1، جففها من بره ووزنها (m1). رجّعها للحمام وسخّن لـ θ2 وخلي الزيادة تطلع، جفف ووزن (m2). احسب γa وبعدين γR.'],en:['<p>If a bottle full of liquid is heated, the liquid expands more than the glass, so the excess escapes through the capillary and the mass drops:</p><div class="formula">γa = (m1 − m2) / m1(θ2 − θ1)</div><div class="formula">γR = γv + γa</div><p>Density at θ1: d = (m1 − m) / V.</p>','Weigh the empty dry bottle (m), fill it and close the capillary stopper, bring it to θ1 in a water bath, dry it outside and weigh (m1). Return it to the bath, heat to θ2 and let the excess escape, dry and weigh (m2). Work out γa and then γR.']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
