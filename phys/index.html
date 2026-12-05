@@ -458,7 +458,7 @@ EXPS.push({id:'incline',name:['المستوى المائل','Inclined Plane'],ra
  });
 
 /* ================= المحرك ================= */
-var VID={hooke:'vid/hooke.mp4'};
+var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
  var d=document.createElement('div');d.className='vb';d.id='vb';
  d.innerHTML='<div class="vbi"><video controls playsinline preload="auto" poster="'+src.replace('.mp4','.jpg')+'"><source src="'+src+'" type="video/mp4"></video><button type="button" class="vx">'+tr('إغلاق','Close')+'</button></div>';
