@@ -348,6 +348,7 @@ EXPS.push({id:'archimedes',name:['أرخميدس والكثافة',"Archimedes' 
   cancel:function(s,p){s.drag=null}
  },
  draw:function(c,W,H,s,p){arG=arGeo(W,H,s);var g=arG,i;
+  if(s.rho){var f0=arFrac(s,g);if(AR_V*f0>s.cyl)s.cyl=AR_V*f0}
   grid(c,W,H);
   c.fillStyle='rgba(255,255,255,.03)';c.fillRect(g.bx,g.btop,g.bw,g.bot-g.btop);
   c.fillStyle=arLiqCol(s.liq);c.fillRect(g.bx+3,g.lv,g.bw-6,g.bot-g.lv-2);
@@ -382,7 +383,7 @@ EXPS.push({id:'archimedes',name:['أرخميدس والكثافة',"Archimedes' 
     c.beginPath();c.roundRect?c.roundRect(t.x-9,t.y-18,18,24,4):c.rect(t.x-9,t.y-18,18,24);c.fill();c.stroke();
     c.fillStyle='#8fa3a0';c.fillRect(t.x-4,t.y-24,8,6);
     txt(c,it.rho===1000?tr('ماء','Water'):tr('زئبق','Merc.'),t.x,t.y+14,MUT,8.5)}}
-  txt(c,s.rho?tr('اسحب الجسم لتنزّله في السائل','Drag the block down into the liquid'):tr('اسحب جسم من السلة وعلّقه في الميزان','Drag a block from the tray onto the scale'),W/2,H-46,MUT,tr(11,10.5));
+  txt(c,s.rho?tr('اسحب الجسم لتنزّله في السائل','Drag the block down into the liquid'):tr('اسحب جسم من السلة وعلّقه في الميزان','Drag a block from the tray onto the scale'),W/2,H-64,MUT,tr(11,10.5));
   if(s.drag&&s.drag.k==='t'){var it2=AR_TRAY[s.drag.i];
    if(it2.t==='b'){c.fillStyle=arCol(it2.rho);c.fillRect(s.drag.x-15,s.drag.y-13,30,26);c.strokeStyle=MINT;c.lineWidth=2;c.strokeRect(s.drag.x-15,s.drag.y-13,30,26)}
    else{c.fillStyle=arLiqCol(it2.rho);c.strokeStyle=MINT;c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(s.drag.x-9,s.drag.y-12,18,24,4):c.rect(s.drag.x-9,s.drag.y-12,18,24);c.fill();c.stroke()}}
