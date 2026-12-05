@@ -373,7 +373,7 @@ EXPS.push({id:'archimedes',name:['أرخميدس والكثافة',"Archimedes' 
    if(s.drag&&s.drag.k==='b'){c.strokeStyle='rgba(126,232,214,.8)';c.setLineDash([4,4]);c.beginPath();c.moveTo(g.cx,g.top+g.sh);c.lineTo(g.cx,s.by);c.stroke();c.setLineDash([])}
    c.fillStyle=arCol(s.rho);c.fillRect(bx,s.by,g.s,g.s);c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=1;c.strokeRect(bx,s.by,g.s,g.s);
    txt(c,f(s.rho,0),g.cx,s.by+g.s/2+4,'#101010',11);
-   var wy=Math.min(46,10+Wt*2.2),byy=Math.min(46,10+Fb*2.2);
+   var wy=Math.min(46,10+Wt*2.2,Math.max(12,g.bot-(s.by+g.s/2)-8)),byy=Math.min(46,10+Fb*2.2);
    arrow(c,bx+g.s+14,s.by+g.s/2,bx+g.s+14,s.by+g.s/2+wy,'#ff8a7a',2.5);txt(c,tr('الوزن','W'),bx+g.s+20,s.by+g.s/2+wy+2,'#ff8a7a',10,'left');
    if(Fb>.01){arrow(c,bx-14,s.by+g.s/2,bx-14,s.by+g.s/2-byy,MINT,2.5);txt(c,tr('الدفع','F'),bx-20,s.by+g.s/2-byy-2,MINT,10,'right')}}
   for(i=0;i<g.tray.length;i++){var t=g.tray[i],it=AR_TRAY[t.i],sel=(it.t==='b'&&s.rho===it.rho)||(it.t==='l'&&s.liq===it.rho);
