@@ -246,7 +246,7 @@ EXPS.push({id:'wire',name:['مقاومة السلك','Resistance of a Wire'],rat
 var HK_K=12.5, HK_SET=[50,100,200,500], HK_L0=.10, hkG=null;
 function hkL(s){return (HK_L0+s.x)*100}
 function hkExp(s){return s.phase==='load'?HK_SET[s.idx]:(s.phase==='unload'?HK_SET[3-s.idx]:0)}
-function hkMean(s,m){var r=s.rows[m];if(!r||r.up==null||r.down==null)return null;return ((r.up-HK_L0*100)+(r.down-HK_L0*100))/2}
+function hkMean(s,m){var r=s.rows[m];if(!r)return null;var a=r.up==null?null:r.up-HK_L0*100,d=r.down==null?null:r.down-HK_L0*100;if(a==null&&d==null)return null;if(a==null)return d;if(d==null)return a;return (a+d)/2}
 function hkK(s){var xs=[],ys=[],i;
  for(i=0;i<HK_SET.length;i++){var d=hkMean(s,HK_SET[i]);if(d!=null){xs.push(d/100);ys.push(HK_SET[i]/1000*9.81)}}
  if(xs.length<2)return null;var n=xs.length,sx=0,sy=0,sxx=0,sxy=0;
