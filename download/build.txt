@@ -1,8 +1,8 @@
-build: study-app-v91.apk (lean)
-versionCode: 91
-versionName: 91.0
-package: com.mohamed.studyapp
-sha256: 33c1a7df5889942d43bd120593100b79e651dccca518581e609b629e4c600bed
-size: 35740286 bytes
-built: 2026-12-04
-notes: fixes the update and download link (the fallback pointed to a missing page). Same app as v90 otherwise. Signed with the app key (cdf29bde...a997).
+build: mzakra-web-1003.apk
+versionCode: 1003
+versionName: 1003
+package: com.mohamed.mzakra.web
+sha256: 27f5e095718325b3fced888b59988f67833917fdd63096dc41c1b00a9630cbe1
+size: 2365003 bytes
+built: 2026-12-06
+notes: web-shell app. Loads https://mohamedsamirgallo.github.io/mzakra/app/ full screen, works offline after first use, local study reminders, FCM topic "students". New package, installs alongside the old app. Signed with the mzakra-web key (3f518ab7...d4e7).
