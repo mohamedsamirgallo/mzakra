@@ -64,7 +64,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:18px}
 .me h2{margin:0 0 8px;font-size:20px}
 .wa{display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:#04110f;background:linear-gradient(135deg,var(--mint),var(--teal2));border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px}
 .wa{padding:10px 22px}
-.top{padding-top:18px}.hero{margin-bottom:0}.hero p{margin:10px 0 0;color:#d4dfdd;font-size:14.5px}.hero .me{margin-bottom:2px}header{padding-top:16px!important}
+.top{padding-top:18px}.hero{margin-bottom:0;padding-top:32px}.hero p{margin:10px 0 0;color:#d4dfdd;font-size:14.5px}.hero .me{margin-bottom:2px}header{padding-top:16px!important}
 .me h2[dir=ltr]{text-align:start;font-size:18px;letter-spacing:.02em;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-weight:800}
 .fb{position:fixed;top:12px;left:12px;transition:top .2s;z-index:20;font:inherit;font-size:12.5px;font-weight:700;color:#04110f;background:linear-gradient(135deg,var(--gold2),var(--gold));border:0;border-radius:999px;padding:8px 14px;box-shadow:0 6px 22px rgba(0,0,0,.45);cursor:pointer;display:none}
 .fb.on{display:block}.fb.sc{top:62px}
@@ -90,6 +90,7 @@ html.gated #gate{display:flex}html.gated .wrap,html.gated .fb,html.gated .fm{dis
 #gate input{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#0f1819;border:1px solid var(--line);border-radius:14px;padding:13px 14px}
 #gate button.go{width:100%;margin-top:12px;font:inherit;font-size:16px;font-weight:700;color:#04110f;background:linear-gradient(135deg,var(--mint),var(--teal2));border:0;border-radius:14px;padding:13px;cursor:pointer}
 #gate .er{min-height:20px;margin-top:8px;font-size:13.5px;color:#ff9d8a}
+.langq{margin-top:14px;text-align:center}.langq p{margin:0 0 9px;color:#d4dfdd;font-size:13.5px}.langq .lang{justify-content:center;margin-bottom:0}
 #gate .glr{display:flex;direction:ltr;justify-content:flex-end;gap:6px;margin-bottom:14px}
 #gate .glr button{font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer}
 #gate .glr button.on{color:#04110f;background:linear-gradient(135deg,var(--mint),var(--teal2));border-color:transparent}
@@ -106,10 +107,10 @@ html.gated #gate{display:flex}html.gated .wrap,html.gated .fb,html.gated .fm{dis
 </form></div>
 <div class="wrap">
 <div class="top"><section class="card hero">
-<div class="lang" id="lang"><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button></div>
 <div class="me"><img src="me.jpg" alt="DR.MOHAMED SAMIR" width="96" height="96"><div class="who"><h2 dir="ltr">DR.MOHAMED SAMIR</h2><a class="wa" href="https://wa.me/201028782439" target="_blank" rel="noopener"><span data-t="wa">واتساب</span></a></div></div>
 <p data-t="hero">تجارب المعمل الأساسية بس، كل واحدة بشرح عربي وقانونها جنبها.</p>
 </section>
+<div class="langq"><p data-t="lq">عايز تعمل التجارب عربي ولا إنجليزي؟</p><div class="lang" id="lang"><button type="button" data-l="ar">عربي</button><button type="button" data-l="en">English</button></div></div>
 </div>
 <header>
 <p class="kick">PHYSICS LAB</p>
@@ -395,6 +396,7 @@ function loop(ts){raf=requestAnimationFrame(loop);if(!cur)return;var dt=Math.min
 
 var UI={
  wa:['واتساب','WhatsApp'],
+ lq:['عايز تعمل التجارب عربي ولا إنجليزي؟','Do you want the experiments in Arabic or English?'],
  hero:['تجارب المعمل الأساسية بس، كل واحدة بشرح عربي وقانونها جنبها.','Just the essential lab experiments, each with a short explanation and its formula beside it.'],
  h1:['معمل الفيزياء','Physics Lab'],
  sub:['تجارب بتتعمل في المعمل فعلاً. غيّر القيم وشوف النتيجة قدامك.','The experiments from the first-year lab. Change the values and watch the physics respond.'],
