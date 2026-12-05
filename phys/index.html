@@ -904,6 +904,127 @@ EXPS.push({id:'specheat',name:['الحرارة النوعية','Specific Heat Ca
  },
  });
 EXPL.specheat={ar:['<p>لو حطينا جسم ساخن في ماء بارد، الحرارة اللي بيسيبها الجسم بتساوي الحرارة اللي بياخدها الماء والكالوريمتر، لحد ما الاتنين يوصلوا لنفس الحرارة θ3.</p><div class="formula">ms·s·(θ2 − θ3) = (mw·sw + mc·sc)(θ3 − θ1)</div><div class="formula">s = (mw·sw + mc·sc)(θ3 − θ1) / ms(θ2 − θ3)</div><p>حيث sw = 1 للماء، وsc = 0.093 للنحاس.</p>','سخّن الجسم في المسخن لحد 98°، وحرّك الكالوريمتر تحته، وبعدين نزّل الكور في الماء وقلّب. سجّل θ3 واحسب s.'],en:['<p>If a hot solid is dropped into cold water, the heat it loses equals the heat the water and the calorimeter gain, until both reach the same temperature θ3.</p><div class="formula">ms·s·(θ2 − θ3) = (mw·sw + mc·sc)(θ3 − θ1)</div><div class="formula">s = (mw·sw + mc·sc)(θ3 − θ1) / ms(θ2 − θ3)</div><p>with sw = 1 for water and sc = 0.093 for copper.</p>','Heat the solid in the hypsometer to 98°, slide the calorimeter under it, then drop the balls into the water and stir. Record θ3 and work out s.']};
+/* ---- 11. قانون نيوتن للتبريد ---- */
+var CO_TR=25,CO_T0=80,CO_K=.055,coG=null;
+EXPS.push({id:'cooling',name:['قانون نيوتن للتبريد','Newton\'s Law of Cooling'],ratio:1.25,
+ ctl:[],
+ btns:[[['سخّن','Heat to 80°'],'heat'],[['سجّل نقطة','Record point'],'rec'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.th===undefined){s.th=CO_TR;s.t=0;s.rows=[];s.on=false;s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.th=CO_TR;s.t=0;s.rows=[];s.on=false;s.hint='';return}
+  if(a==='heat'){s.th=CO_T0;s.t=0;s.rows=[];s.on=true;s.hint=tr('التبريد بدأ، سجّل كل دقيقة.','Cooling started, record every minute.');return}
+  if(a==='rec'){
+   if(!s.on){s.hint=tr('سخّن الماء الأول.','Heat the water first.');return}
+   var last=s.rows[s.rows.length-1];
+   if(last&&Math.abs(last.t-s.t)<20){s.hint=tr('استنى دقيقة على الأقل بين القياسين.','Wait at least a minute between readings.');return}
+   s.rows.push({t:s.t,th:s.th});s.hint='';return}
+ },
+ step:function(s,p,dt){
+  if(s.on){s.t+=dt*60;
+   s.th=CO_TR+(s.th-CO_TR)*Math.exp(-CO_K*dt);
+   if(s.th<=40.5){s.th=40.5;s.on=false}}
+ },
+ reads:function(s,p){
+  var r=s.rows,n=r.length,rate=null,dif=null,kk=null;
+  if(n>=2){var a=r[n-2],b=r[n-1];var dtt=(b.t-a.t)/60;if(dtt>0){rate=(a.th-b.th)/dtt;dif=(a.th+b.th)/2-CO_TR;if(dif>0.2)kk=rate/dif}}
+  return [[tr('الزمن t','Time t'),f(s.t/60,1)+' '+tr('د','min'),''],
+   [tr('حرارة الماء θ','Water temperature θ'),f(s.th,1),'°C'],
+   [tr('حرارة الغرفة θr','Room temperature θr'),f(CO_TR,0),'°C'],
+   [tr('الفرق θ − θr','Difference θ − θr'),f(s.th-CO_TR,1),'°C'],
+   [tr('معدل التبريد','Cooling rate'),rate==null?'...':f(rate,2),tr('°C/د','°C/min')],
+   [tr('ثابت التبريد k','Cooling constant k'),kk==null?'...':f(kk,4),tr('لكل دقيقة','per min')]]},
+ touch:{down:function(s,p,x,y){},move:function(s,p,x,y){},up:function(s,p,x,y){},cancel:function(s,p){}},
+ draw:function(c,W,H,s,p){
+  grid(c,W,H);
+  var gx=W*.14,gy=H*.10,gw=W*.72,gh=H*.46;
+  var tmax=14,thmin=20,thmax=85;
+  function X(t){return gx+gw*(t/tmax)}
+  function Y(th){return gy+gh*(1-(th-thmin)/(thmax-thmin))}
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy+gh);c.lineTo(gx+gw,gy+gh);c.stroke();
+  for(var i=0;i<=4;i++){var yv=gy+gh*i/4;c.beginPath();c.moveTo(gx-4,yv);c.lineTo(gx,yv);c.stroke();
+   txt(c,f(thmax-(thmax-thmin)*i/4,0),gx-10,yv+3.5,MUT,8,'right')}
+  for(var j=0;j<=7;j++){var xv=gx+gw*j/7;c.beginPath();c.moveTo(xv,gy+gh);c.lineTo(xv,gy+gh+4);c.stroke();
+   txt(c,f(tmax*j/7,0),xv,gy+gh+15,MUT,8)}
+  txt(c,tr('الزمن (دقيقة)','time (min)'),gx+gw/2,gy+gh+28,MUT,9);
+  txt(c,tr('θ °C','θ °C'),gx-2,gy-8,MUT,9);
+  c.setLineDash([4,4]);c.strokeStyle='rgba(255,255,255,.25)';
+  c.beginPath();c.moveTo(gx,Y(CO_TR));c.lineTo(gx+gw,Y(CO_TR));c.stroke();c.setLineDash([]);
+  txt(c,'θr',gx+gw+4,Y(CO_TR)+3,MUT,9);
+  if(s.rows.length>1){c.strokeStyle=MINT;c.lineWidth=2;c.beginPath();
+   for(var m=0;m<s.rows.length;m++){var q=s.rows[m];var px=X(Math.min(q.t/60,tmax)),py=Y(q.th);m?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+  for(var m2=0;m2<s.rows.length;m2++){var q2=s.rows[m2];c.fillStyle=GOLD2;c.beginPath();c.arc(X(Math.min(q2.t/60,tmax)),Y(q2.th),3.5,0,7);c.fill()}
+  if(s.on){c.fillStyle='#ff8a7a';c.beginPath();c.arc(X(Math.min(s.t/60,tmax)),Y(s.th),5,0,7);c.fill()}
+  var tx=W*.06,tw=W*.88,ty=H*.68,rh=15;
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty,tw,rh*4);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty,tw,rh*4);
+  var cx=[tx+tw*.22,tx+tw*.58,tx+tw*.85];
+  txt(c,tr('الزمن','time'),cx[0],ty+11,GOLD2,9);txt(c,'θ',cx[1],ty+11,GOLD2,9);txt(c,'θ−θr',cx[2],ty+11,GOLD2,9);
+  for(var k2=1;k2<=3;k2++){var rr=s.rows[s.rows.length-k2];if(!rr)break;var yy=ty+rh*(1.8+k2-1+1);
+   txt(c,f(rr.t/60,1),cx[0],yy,INK,9.5);txt(c,f(rr.th,1),cx[1],yy,INK,9.5);txt(c,f(rr.th-CO_TR,1),cx[2],yy,INK,9.5)}
+  if(s.hint)txt(c,s.hint,W/2,H-32,'#ff9d8a',tr(9.2,8.8));
+  txt(c,'−dθ/dt ∝ (θ − θr)',W/2,H-12,GOLD2,10.5);
+ },
+ });
+EXPL.cooling={ar:['<p>معدل فقدان الجسم للحرارة بيتناسب مع الفرق بين حرارته وحرارة الوسط:</p><div class="formula">−dθ/dt = k (θ − θr)</div><p>كل ما الفرق يقل، التبريد يبطأ، ومنحنى التبريد بيبقى أسي.</p>','سخّن الماء لحد 80°، سيب الكالوريمتر في الحاضنة بعيد عن الهوا، وسجّل الحرارة كل دقيقة لحد 40°. ارسم θ مع الزمن وخد المماسات، وبعدين ارسم −dθ/dt مع (θ−θr)؛ لو طلع خط مستقيم بيعدي من نقطة الأصل يبقى القانون متحقق.'],en:['<p>The rate at which a body loses heat is proportional to the difference between its temperature and the surroundings:</p><div class="formula">−dθ/dt = k (θ − θr)</div><p>The smaller the difference, the slower the cooling, so the cooling curve is exponential.</p>','Heat the water to about 80°, put the calorimeter in the enclosure away from draughts, and record the temperature every minute down to about 40°. Plot θ against time, draw tangents, then plot −dθ/dt against (θ − θr). A straight line through the origin verifies the law.']};
+/* ---- 12. المكافئ الميكانيكي للحرارة (جول) ---- */
+var JO_MC=60,JO_MW=100,JO_I=1,joG=null;
+function joC(){return JO_MW*1+JO_MC*.093}
+EXPS.push({id:'joule',name:['المكافئ الميكانيكي للحرارة','Joule\'s Equivalent of Heat'],ratio:1.25,
+ ctl:[{id:'V',label:['فرق الجهد V','Voltage V'],type:'range',min:2,max:6,step:.5,val:4}],
+ btns:[[['وصّل الدائرة','Connect circuit'],'conn'],[['شغّل','Switch on'],'on'],[['سجّل','Record'],'rec'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.th===undefined){s.conn=false;s.on=false;s.t=0;s.th=25;s.Ti=25;s.rec=false;s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.conn=false;s.on=false;s.t=0;s.th=25;s.Ti=25;s.rec=false;s.hint='';return}
+  if(a==='conn'){s.conn=true;s.hint=tr('الدائرة اتوصلت، اضبط V وشغّل.','Circuit connected, set V and switch on.');return}
+  if(a==='on'){if(!s.conn){s.hint=tr('وصّل الدائرة الأول.','Connect the circuit first.');return}
+   if(!s.on){s.on=true;s.Ti=s.th;s.t=0;s.rec=false;s.hint=tr('سجّل لما الحرارة تزيد حوالي 5°.','Record once the rise reaches about 5°.');return}
+   s.on=false;return}
+  if(a==='rec'){if(!s.on&&s.t<1){s.hint=tr('شغّل التيار الأول.','Switch the current on first.');return}
+   s.rec=true;s.on=false;s.hint='';return}
+ },
+ step:function(s,p,dt){
+  if(s.on){var sp=60;s.t+=dt*sp;s.th+=dt*sp*(p.V*JO_I)/(joC()*4.186)}
+ },
+ reads:function(s,p){
+  var dT=s.th-s.Ti,J=s.rec?(p.V*JO_I*s.t)/(joC()*dT):null;
+  return [[tr('شدة التيار I','Current I'),f(JO_I,1),'A'],
+   [tr('فرق الجهد V','Voltage V'),f(p.V,1),'V'],
+   [tr('الزمن t','Time t'),f(s.t,0),'s'],
+   [tr('الحرارة الابتدائية Ti','Initial temperature Ti'),f(s.Ti,1),'°C'],
+   [tr('الحرارة النهائية Tf','Final temperature Tf'),f(s.th,1),'°C'],
+   [tr('الارتفاع ΔT','Rise ΔT'),f(dT,2),'°C'],
+   [tr('المكافئ J','Equivalent J'),J==null?'...':f(J,2),'J/cal']]},
+ touch:{down:function(s,p,x,y){},move:function(s,p,x,y){},up:function(s,p,x,y){},cancel:function(s,p){}},
+ draw:function(c,W,H,s,p){
+  grid(c,W,H);
+  var bx=W*.16,by=H*.10,bw=W*.44,bh=H*.30;
+  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.strokeRect(bx,by,bw,bh);
+  c.fillStyle='rgba(63,179,164,.18)';c.fillRect(bx+2,by+bh*.42,bw-4,bh*.56);
+  var fh=(bh*.5)*(s.th-25)/12;
+  c.fillStyle='rgba(255,138,122,.4)';c.fillRect(bx+4,by+bh-4-fh,bw-8,fh);
+  c.strokeStyle='#ffd166';c.lineWidth=3;
+  c.beginPath();c.moveTo(bx+bw*.25,by+bh*.62);c.lineTo(bx+bw*.25,by+bh*.88);
+  c.moveTo(bx+bw*.25,by+bh*.75);c.lineTo(bx+bw*.75,by+bh*.75);
+  c.moveTo(bx+bw*.75,by+bh*.62);c.lineTo(bx+bw*.75,by+bh*.88);c.stroke();
+  txt(c,tr('الكالوريمتر والملف','calorimeter + coil'),bx+bw/2,by-8,MUT,9);
+  var gx=bx,gy=by+bh+34,gw=bw,gh=H*.20;
+  c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1.5;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy+gh);c.lineTo(gx+gw,gy+gh);c.stroke();
+  var dmax=8,thmin=25,thmax=33;
+  c.strokeStyle=s.on?'#ffb37a':MINT;c.lineWidth=2;c.beginPath();
+  for(var i=0;i<=40;i++){var tt=s.on?Math.min(i/40*s.t,s.t):Math.min(i/40*s.t,s.t);
+   var th=thmin+(tt/1)*(p.V*JO_I)/(joC()*4.186);if(th>thmax)th=thmax;
+   var px=gx+gw*(tt/600),py=gy+gh*(1-(th-thmin)/(thmax-thmin));i?c.lineTo(px,py):c.moveTo(px,py)}
+  c.stroke();
+  txt(c,tr('t (s)','t (s)'),gx+gw/2,gy+gh+15,MUT,9);txt(c,'T °C',gx-4,gy+8,MUT,9,'right');
+  var ry=H*.72;
+  txt(c,'mc = '+JO_MC+' g',W*.30,ry,INK,10);txt(c,'mw = '+JO_MW+' g',W*.68,ry,INK,10);
+  txt(c,'I = 1 A   V = '+f(p.V,1)+' V',W/2,ry+20,INK,10);
+  if(s.hint)txt(c,s.hint,W/2,H-30,'#ff9d8a',tr(9.2,8.8));
+  txt(c,'J = V·I·t / [(mw·cw + mc·cc)·ΔT]',W/2,H-10,GOLD2,10);
+ },
+ });
+EXPL.joule={ar:['<p>الطاقة الكهربية اللي بتتحول لحرارة بتساوي الحرارة اللي بياخدها الماء والكالوريمتر:</p><div class="formula">V·I·t = (mw·cw + mc·cc)·ΔT · J</div><div class="formula">J = V·I·t / [(mw·cw + mc·cc)·ΔT]</div><p>والقيمة المعروفة J ≈ 4.18 جول/كالوري.</p>','وصّل الدائرة، وزن الكالوريمتر mc وضيف ماء ووزن mw، سجّل Ti، اضبط V = ثابت وI = 1 أمبير بالريوستات، وشغّل الساعة مع التيار. سجّل الزمن اللي الحرارة فيه تزيد حوالي 5°، واحسب J.'],en:['<p>The electrical energy converted to heat equals the heat taken by the water and the calorimeter:</p><div class="formula">V·I·t = (mw·cw + mc·cc)·ΔT · J</div><div class="formula">J = V·I·t / [(mw·cw + mc·cc)·ΔT]</div><p>The accepted value is J ≈ 4.18 J/cal.</p>','Connect the circuit, weigh the calorimeter mc and the water mw, note Ti, keep I = 1 A and set V with the rheostat, and start the stopwatch with the current. Record the time for a rise of about 5°, then work out J.']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
