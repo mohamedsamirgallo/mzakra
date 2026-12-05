@@ -5154,8 +5154,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&SB)
       h+='<button class="lnk2" data-a="acpw">'+(ACC.pw?"إخفاء":"إظهار")+' كلمة السر</button>';
       if(ACC.msg)h+='<div class="msg'+(ACC.ok?" ok":"")+'">'+ACC.msg+'</div>';
       h+='<button class="btn" data-a="'+(m==="login"?"aclogin":"acsignup")+'">'+(m==="login"?"دخول":"إنشاء الحساب")+'</button>';
-      if(m==="login")h+='<button class="lnk2" data-a="acmode" data-x="forgot">نسيت كلمة السر؟</button>';
-      else h+='<p class="priv">بالضغط على «إنشاء الحساب» انت موافق على ملاحظة الخصوصية تحت.</p>';
+      if(m!=="login")h+='<p class="priv">بالضغط على «إنشاء الحساب» انت موافق على ملاحظة الخصوصية تحت.</p>';
       h+=PRIV+'</div>';return h;
     }
     if(m==="verify"){
@@ -5191,7 +5190,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&SB)
     if(n&&!S.name){S.name=n;save()}
     busy(function(){raw("/rest/v1/rpc/web_signup","POST",{p_email:e,p_password:w,p_name:n||S.name||"",p_phone:p,p_code:kc}).then(function(q){
       if(q.ok&&q.j&&q.j.ok){return raw("/auth/v1/token?grant_type=password","POST",{email:e,password:w}).then(function(r){if(r.ok&&r.j&&r.j.access_token){setSess(r.j);finishLogin()}else{ACC.mode="login";say("اتعمل الحساب. سجّل دخول بالإيميل وكلمة السر",true)}})}
-      if(q.ok&&q.j&&q.j.err==="exists"){ACC.mode="login";return say("الإيميل ده متسجل قبل كده. سجّل دخول، أو اضغط «نسيت كلمة السر» لو مش فاكرها",true)}
+      if(q.ok&&q.j&&q.j.err==="exists"){ACC.mode="login";return say("الإيميل ده متسجل قبل كده. سجّل دخول.",true)}
       if(q.ok&&q.j&&q.j.err){var m={bad_email:"الإيميل مش مظبوط",bad_password:"كلمة السر لازم 8 حروف أو أرقام على الأقل",bad_name:"اكتب اسمك",bad_phone:"اكتب رقم تليفون صحيح",bad_code:"كود التسجيل غلط أو اتغير. خده من دكتور محمد"};return say(m[q.j.err]||"حصلت مشكلة، جرب تاني")}
       say("التسجيل مش شغال دلوقتي. جرب تاني بعد شوية")}).catch(function(){say("مفيش إنترنت. جرب تاني")})})};
   ACT.acverify=function(){var c=val("ac_c");if(!c)return say("اكتب الكود");
