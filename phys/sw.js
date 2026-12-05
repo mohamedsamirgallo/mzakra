@@ -1,4 +1,4 @@
-const V='phys-v1';
+const V='phys-v2';
 const FONT_CSS='https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700;900&display=swap';
 const CORE=['./','index.html','manifest.webmanifest','me.jpg','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
