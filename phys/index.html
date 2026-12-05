@@ -1423,6 +1423,71 @@ EXPS.push({id:'rigidity',name:['معامل الصلابة','Modulus of Rigidity'
  },
  });
 EXPL.rigidity={ar:['<p>لو علّقنا أسطوانة بسلك ولفيناها شوية وسيبناها، بتتذبذب حول محورها بزمن دوري:</p><div class="formula">T = 2π √(I L / c)</div><p>و c = πηr⁴/2L، فبالتالي:</p><div class="formula">η = 8π I L / T² r⁴</div>','وزن الأسطوانة m₁ وقس نصف قطرها r₁ واحسب I = ½m₁r₁². قس نصف قطر السلك r₂ بالميكرومتر وطوله L. لفّ الأسطوانة زاوية صغيرة وسيبها، وقيس زمن 20 ذبذبة كاملة، وكرر بأطوال مختلفة. ارسم T² مع L واحسب η من الميل.'],en:['<p>A cylinder hung from a wire, twisted slightly and released, oscillates about its axis with period:</p><div class="formula">T = 2π √(I L / c)</div><p>with c = πηr⁴/2L, so:</p><div class="formula">η = 8π I L / T² r⁴</div>','Weigh the cylinder m₁, measure its radius r₁ and find I = ½m₁r₁². Measure the wire radius r₂ with the micrometer and its length L. Twist the cylinder through a small angle, release it, and time 20 complete oscillations; repeat for different lengths. Plot T² against L and get η from the slope.']};
+/* ---- 19. قرص لي: توصيل موصل رديء ---- */
+var LE_M=500,LE_C=.09,LE_D=1.0,LE_R=5.0,LE_T1=98,LE_T2=92,LE_TR=25;
+function leA(){return Math.PI*LE_R*LE_R}
+function leRate(){return .0004*leA()*(LE_T1-LE_T2)/(LE_M*LE_C*LE_D)}
+EXPS.push({id:'lee',name:['قرص لي','Lee\'s Disc'],ratio:1.25,
+ ctl:[],
+ btns:[[['بخار','Steam on'],'heat'],[['سجّل T1 وT2','Record T1, T2'],'rec'],[['ابدأ التبريد','Start cooling'],'cool'],[['سجّل نقطة','Record point'],'point'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.th===undefined){s.th=LE_TR;s.t=0;s.steady=false;s.rec=false;s.cooling=false;s.pts=[];s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.th=LE_TR;s.t=0;s.steady=false;s.rec=false;s.cooling=false;s.pts=[];s.hint='';return}
+  if(a==='heat'){s.on=true;s.cooling=false;s.pts=[];s.hint=tr('استنى لحد الحالة المستقرة (T1 وT2 ثابتين).','Wait for steady state (T1 and T2 constant).');return}
+  if(a==='rec'){if(!s.steady){s.hint=tr('لسه مش مستقر، استنى.','Not steady yet, wait.');return}
+   s.rec=true;s.hint=tr('شيل القرص وسخّن فوق T2 بحوالي 10°.','Remove the disc and heat it about 10° above T2.');return}
+  if(a==='cool'){if(!s.rec){s.hint=tr('سجّل T1 وT2 الأول.','Record T1 and T2 first.');return}
+   s.th=LE_T2+10;s.t=0;s.cooling=true;s.on=false;s.pts=[];s.hint=tr('سجّل كل 30 ثانية لحد 20° تحت T2.','Record every 30 s down to 20° below T2.');return}
+  if(a==='point'){if(!s.cooling){s.hint=tr('ابدأ التبريد الأول.','Start the cooling first.');return}
+   var last=s.pts[s.pts.length-1];
+   if(last&&Math.abs(last.t-s.t)<25){s.hint=tr('استنى 30 ثانية بين القياسين.','Wait 30 s between readings.');return}
+   s.pts.push({t:s.t,th:s.th});s.hint='';return}
+ },
+ step:function(s,p,dt){
+  if(s.on){s.th=Math.min(LE_T1,s.th+dt*14);
+   if(s.th>LE_T1-.2){s.th=LE_T1;s.steady=true}}
+  if(s.cooling){s.t+=dt*60;
+   s.th=Math.max(LE_TR,s.th-leRate()*dt*60);}
+ },
+ reads:function(s,p){
+  var n=s.pts.length,rate=null,K=null;
+  if(n>=2){var a=s.pts[n-2],b=s.pts[n-1];if(b.t>a.t){rate=(a.th-b.th)/(b.t-a.t);
+    if(rate>0)K=(LE_M*LE_C*rate*LE_D)/(leA()*(LE_T1-LE_T2))}}
+  return [[tr('T1 (البخار)','T1 (steam)'),s.rec?f(LE_T1,1):'...','°C'],
+   [tr('T2 (القرص)','T2 (disc)'),s.rec?f(LE_T2,1):'...','°C'],
+   [tr('حرارة القرص','Disc temperature'),f(s.th,1),'°C'],
+   [tr('السماكة d','Thickness d'),f(LE_D,2),'cm'],
+   [tr('المساحة A','Area A'),f(leA(),1),'cm²'],
+   [tr('معدل التبريد','Cooling rate'),rate==null?'...':f(rate,5),'°C/s'],
+   [tr('التوصيل K','Conductivity K'),K==null?'...':f(K,5),tr('كالوري/سم.ث.°','cal/cm·s·°C')]]},
+ touch:{down:function(s,p,x,y){},move:function(s,p,x,y){},up:function(s,p,x,y){},cancel:function(s,p){}},
+ draw:function(c,W,H,s,p){
+  grid(c,W,H);
+  var cx=W*.34,cy=H*.12,dw=W*.26;
+  c.fillStyle='rgba(214,150,90,.55)';c.fillRect(cx-dw/2,cy,dw,12);
+  txt(c,tr('قرص نحاسي علوي','upper brass disc'),cx,cy-8,MUT,9);
+  c.fillStyle='rgba(120,140,160,.45)';c.fillRect(cx-dw/2,cy+12,dw,9);
+  txt(c,tr('القرص العازل d','insulator d'),cx+dw/2+8,cy+20,MUT,9,'left');
+  c.fillStyle='rgba(214,150,90,.55)';c.fillRect(cx-dw/2,cy+21,dw,12);
+  txt(c,tr('قرص سفلي','lower disc'),cx,cy+48,MUT,9);
+  c.strokeStyle='#ff8a7a';c.lineWidth=2;c.beginPath();c.moveTo(cx-dw/2-14,cy+2);c.lineTo(cx-dw/2-14,cy+31);c.stroke();
+  txt(c,'T1',cx-dw/2-20,cy+8,GOLD2,9,'right');txt(c,'T2',cx-dw/2-20,cy+28,GOLD2,9,'right');
+  txt(c,f(s.th,1)+'°',cx,cy+70,GOLD2,12);
+  var gx=W*.12,gy=H*.42,gw=W*.76,gh=H*.26;
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy+gh);c.lineTo(gx+gw,gy+gh);c.stroke();
+  var tmax=600,thmin=60,thmax=105;
+  for(var i=0;i<s.pts.length;i++){var q=s.pts[i];
+   var px=gx+gw*Math.min(1,q.t/tmax),py=gy+gh*(1-(Math.min(q.th,thmax)-thmin)/(thmax-thmin));
+   c.fillStyle=GOLD2;c.beginPath();c.arc(px,py,4,0,7);c.fill();
+   if(i){var q0=s.pts[i-1];c.strokeStyle=MINT;c.lineWidth=1.6;c.beginPath();
+    c.moveTo(gx+gw*Math.min(1,q0.t/tmax),gy+gh*(1-(Math.min(q0.th,thmax)-thmin)/(thmax-thmin)));c.lineTo(px,py);c.stroke()}}
+  txt(c,'t (s)',gx+gw/2,gy+gh+16,MUT,9);txt(c,'T (°C)',gx-2,gy-6,MUT,9,'right');
+  txt(c,'m = 500 g   c = 0.09   d = 1.0 cm   r = 5 cm',W/2,H*.74,INK,9);
+  if(s.hint)txt(c,s.hint,W/2,H-32,'#ff9d8a',tr(9.2,8.8));
+  txt(c,'K = m·c·(dT/dt)·d / A(T1 − T2)',W/2,H-12,GOLD2,10);
+ },
+ });
+EXPL.lee={ar:['<p>في الحالة المستقرة، الحرارة اللي بتعدي من القرص العازل بتساوي الحرارة اللي بيفقدها القرص النحاسي السفلي بالحمل والاشعاع:</p><div class="formula">K·A·(T1 − T2)/d = m·c·(dT/dt)</div><div class="formula">K = m·c·(dT/dt)·d / A(T1 − T2)</div><p>وده اللي بيخلينا نقيس توصيل موصل رديء من غير فقد كبير.</p>','وزن القرص النحاسي (m)، قس نصف قطر القرص العازل وسماكته d واحسب A = πr². شغّل البخار واستنى الحالة المستقرة (تغيّر أقل من 0.5° في 10 دقايق) وسجّل T1 وT2. شيل القرص العازل وسخّن القرص العلوي لحد ما يزيد 10° عن T2، وبعدين سيبه يبرد في الهوا من غير مروحة، وسجّل الحرارة كل 30 ثانية لحد 20° تحت T2. ارسم T مع t وخد الميل عند T2.'],en:['<p>At steady state the heat conducted through the insulator equals the heat the lower brass disc loses to the surroundings:</p><div class="formula">K·A·(T1 − T2)/d = m·c·(dT/dt)</div><div class="formula">K = m·c·(dT/dt)·d / A(T1 − T2)</div><p>That is how a poor conductor is measured without large losses.</p>','Weigh the brass disc (m), measure the insulator radius and thickness d and find A = πr². Run the steam and wait for steady state (under 0.5° change in 10 minutes), then record T1 and T2. Remove the insulator, heat the upper disc to about 10° above T2, let it cool in still air (no fanning), and record the temperature every 30 s down to 20° below T2. Plot T against t and take the slope at T2.']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
