@@ -1091,6 +1091,71 @@ EXPS.push({id:'density',name:['قنينة الكثافة','Density Bottle'],rati
  },
  });
 EXPL.density={ar:['<p>لو ملينا قنينة بسائل وسخّناها، السائل بيتمدد أكتر من الزجاج فبيزيد حجمه ويطلع جزء من المحبس الشعري، فالكتلة بتقل:</p><div class="formula">γa = (m1 − m2) / m1(θ2 − θ1)</div><div class="formula">γR = γv + γa</div><p>والكثافة عند θ1: d = (m1 − m) / V.</p>','وزن القنينة الفاضية الجافة (m)، املأها بالسائل وسدها بالمحبس الشعري، حطها في حمام مائي عند θ1، جففها من بره ووزنها (m1). رجّعها للحمام وسخّن لـ θ2 وخلي الزيادة تطلع، جفف ووزن (m2). احسب γa وبعدين γR.'],en:['<p>If a bottle full of liquid is heated, the liquid expands more than the glass, so the excess escapes through the capillary and the mass drops:</p><div class="formula">γa = (m1 − m2) / m1(θ2 − θ1)</div><div class="formula">γR = γv + γa</div><p>Density at θ1: d = (m1 − m) / V.</p>','Weigh the empty dry bottle (m), fill it and close the capillary stopper, bring it to θ1 in a water bath, dry it outside and weigh (m1). Return it to the bath, heat to θ2 and let the excess escape, dry and weigh (m2). Work out γa and then γR.']};
+/* ---- 14. درجة انصهار الشمع ---- */
+var FZ_TM=54,FZ_TR=25,FZ_T0=78,fzG=null;
+EXPS.push({id:'freezing',name:['درجة انصهار الشمع','Freezing Point of Wax'],ratio:1.25,
+ ctl:[],
+ btns:[[['سخّن لحد الذوبان','Melt the wax'],'melt'],[['سجّل نقطة','Record point'],'rec'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.th===undefined){s.th=FZ_TR;s.t=0;s.rows=[];s.on=false;s.plateau=false;s.hold=0;s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.th=FZ_TR;s.t=0;s.rows=[];s.on=false;s.plateau=false;s.hold=0;s.hint='';return}
+  if(a==='melt'){s.th=FZ_T0;s.t=0;s.rows=[];s.on=true;s.plateau=false;s.hold=0;s.hint=tr('التبريد بدأ، سجّل كل دقيقة.','Cooling started, record every minute.');return}
+  if(a==='rec'){if(!s.on){s.hint=tr('سخّن الشمع الأول.','Melt the wax first.');return}
+   var last=s.rows[s.rows.length-1];
+   if(last&&Math.abs(last.t-s.t)<20){s.hint=tr('استنى دقيقة بين القياسين.','Wait a minute between readings.');return}
+   s.rows.push({t:s.t,th:s.th});s.hint='';return}
+ },
+ step:function(s,p,dt){
+  if(!s.on)return;var dm=dt;
+  s.t+=dt*60;
+  if(s.th>FZ_TM+.05){s.th=Math.max(FZ_TM,s.th-1.7*dm)}
+  else if(!s.plateau){s.plateau=true;s.hold=0}
+  if(s.plateau){s.hold+=dm;
+   if(s.hold>4.5){s.th=Math.max(FZ_TR+15,s.th-1.2*dm)}
+   if(s.th<=40.5){s.th=40.5;s.on=false}}
+ },
+ reads:function(s,p){
+  var pl=s.rows.filter(function(r){return Math.abs(r.th-FZ_TM)<.6});
+  var fp=pl.length?pl.reduce(function(a,b){return a+b.th},0)/pl.length:null;
+  return [[tr('الزمن t','Time t'),f(s.t/60,1)+' '+tr('د','min'),''],
+   [tr('الحرارة θ','Temperature θ'),f(s.th,1),'°C'],
+   [tr('عدد القياسات','Readings'),String(s.rows.length),''],
+   [tr('الحرارة شبه الثابتة','Plateau mean'),fp==null?'...':f(fp,1),'°C'],
+   [tr('درجة الانصهار','Freezing point'),fp==null?'...':f(fp,1),'°C']]},
+ touch:{down:function(s,p,x,y){},move:function(s,p,x,y){},up:function(s,p,x,y){},cancel:function(s,p){}},
+ draw:function(c,W,H,s,p){
+  grid(c,W,H);
+  var gx=W*.14,gy=H*.10,gw=W*.72,gh=H*.44;
+  var tmax=24,thmin=30,thmax=85;
+  function X(t){return gx+gw*(t/tmax)}function Y(th){return gy+gh*(1-(th-thmin)/(thmax-thmin))}
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy+gh);c.lineTo(gx+gw,gy+gh);c.stroke();
+  for(var i=0;i<=5;i++){var yv=gy+gh*i/5;c.beginPath();c.moveTo(gx-4,yv);c.lineTo(gx,yv);c.stroke();
+   txt(c,f(thmax-(thmax-thmin)*i/5,0),gx-9,yv+3.5,MUT,8,'right')}
+  for(var j=0;j<=6;j++){var xv=gx+gw*j/6;c.beginPath();c.moveTo(xv,gy+gh);c.lineTo(xv,gy+gh+4);c.stroke();
+   txt(c,f(tmax*j/6,0),xv,gy+gh+15,MUT,8)}
+  txt(c,tr('الزمن (دقيقة)','time (min)'),gx+gw/2,gy+gh+28,MUT,9);
+  txt(c,'θ °C',gx-2,gy-8,MUT,9);
+  c.setLineDash([4,4]);c.strokeStyle='rgba(255,209,102,.5)';
+  c.beginPath();c.moveTo(gx,Y(FZ_TM));c.lineTo(gx+gw,Y(FZ_TM));c.stroke();c.setLineDash([]);
+  txt(c,tr('منطقة الثبات','plateau'),gx+gw*.06,Y(FZ_TM)-6,GOLD2,8.5,'left');
+  if(s.rows.length>1){c.strokeStyle=MINT;c.lineWidth=2;c.beginPath();
+   for(var m=0;m<s.rows.length;m++){var q=s.rows[m];var px=X(Math.min(q.t/60,tmax)),py=Y(q.th);m?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+  for(var m2=0;m2<s.rows.length;m2++){var q2=s.rows[m2];c.fillStyle=GOLD2;c.beginPath();c.arc(X(Math.min(q2.t/60,tmax)),Y(q2.th),3.5,0,7);c.fill()}
+  if(s.on){c.fillStyle='#ff8a7a';c.beginPath();c.arc(X(Math.min(s.t/60,tmax)),Y(s.th),5,0,7);c.fill()}
+  var tx=W*.06,tw=W*.88,ty=H*.66,rh=15;
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty,tw,rh*4);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty,tw,rh*4);
+  var cx=[tx+tw*.22,tx+tw*.58,tx+tw*.85];
+  txt(c,tr('الزمن','time'),cx[0],ty+11,GOLD2,9);txt(c,'θ',cx[1],ty+11,GOLD2,9);txt(c,tr('الحالة','state'),cx[2],ty+11,GOLD2,9);
+  for(var k2=1;k2<=3;k2++){var rr=s.rows[s.rows.length-k2];if(!rr)break;var yy=ty+rh*(k2+1);
+   txt(c,f(rr.t/60,1),cx[0],yy,INK,9.5);txt(c,f(rr.th,1),cx[1],yy,INK,9.5);
+   txt(c,Math.abs(rr.th-FZ_TM)<.6?tr('ثبات','plateau'):tr('تبريد','cooling'),cx[2],yy,MUT,8.5)}
+  if(s.hint)txt(c,s.hint,W/2,H-32,'#ff9d8a',tr(9.2,8.8));
+  txt(c,tr('درجة الانصهار = متوسط الجزء الثابت','freezing point = mean of the flat part'),W/2,H-12,GOLD2,10);
+ },
+ });
+EXPL.freezing={ar:['<p>لما الشمع يبرد، حرارته تقل لحد ما يوصل لدرجة الانصهار، وبعدين تفضل ثابتة فترة (الحرارة الكامنة بتطلع) لحد ما يتجمد كله، وبعدها ترجع تقل تاني.</p><p>درجة الانصهار هي متوسط الجزء الثابت من المنحنى.</p>','سخّن أنبوبة الشمع في حمام مائي لحد ما يدوب خالص، شيلها وثبتها في حامل بعيد عن الهوا، وسجّل الحرارة كل دقيقة لحد 40°. ارسم θ مع الزمن وحدد الجزء الثابت.'],en:['<p>As the wax cools its temperature falls until it reaches the freezing point, then stays flat for a while (latent heat is released) until it has all solidified, and then falls again.</p><p>The freezing point is the mean of the flat part of the curve.</p>','Heat the wax tube in a water bath until fully melted, remove it, fix it on a stand away from draughts, and record the temperature every minute down to 40°. Plot θ against time and pick out the flat part.']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
