@@ -685,6 +685,156 @@ EXPS.push({id:'incline',name:['المستوى المائل','Inclined Plane'],ra
  },
  });
 
+/* ---- 8. سرعة الصوت في الهوا: أنبوب رنين ---- */
+var SD_V=34300, sdG=null;
+function sdSlope(s){var xs=[],ys=[],i;
+ for(i=0;i<s.rows.length;i++){xs.push(1/s.rows[i].f);ys.push(s.rows[i].L)}
+ if(xs.length<2)return null;var n=xs.length,sx=0,sy=0,sxx=0,sxy=0;
+ for(i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i]}
+ var den=n*sxx-sx*sx;if(Math.abs(den)<1e-9)return null;return (n*sxy-sx*sy)/den}
+EXPS.push({id:'sound',name:['سرعة الصوت في الهوا','Velocity of Sound in Air'],ratio:1.25,
+ ctl:[{id:'f',label:['تردد الشوكة','Fork frequency'],type:'select',opts:[[['256 هرتز','256 Hz'],256],[['320 هرتز','320 Hz'],320],[['384 هرتز','384 Hz'],384],[['480 هرتز','480 Hz'],480],[['512 هرتز','512 Hz'],512]],val:384}],
+ btns:[[['اطرق الشوكة','Strike the fork'],'strike'],[['سجّل الرنين','Record resonance'],'rec'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(!s.rows){s.rows=[];s.tubeTop=0;s.struck=false;s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.rows=[];s.tubeTop=0;s.struck=false;s.hint='';s.drag=null;return}
+  if(a==='strike'){s.struck=true;s.hint=tr('اسمع الصوت وارفع الأنبوب بالراحة.','Listen, then raise the tube slowly.');return}
+  if(a==='rec'){
+   if(!s.struck){s.hint=tr('اطرق الشوكة الأول.','Strike the fork first.');return}
+   var g=sdG;if(!g){s.hint='';return}
+   var L=s.L, L1=SD_V/(4*p.f), d=Math.abs(L-L1);
+   if(d>1.6){s.hint=tr('لسه مش عند الرنين، كمّل رفع بالراحة.','Not at resonance yet, keep raising slowly.');return}
+   s.rows.push({f:p.f,L:L});if(s.rows.length>5)s.rows.shift();
+   s.hint=tr('اتسجل. غيّر تردد الشوكة وكرّر.','Recorded. Change the fork frequency and repeat.');return}
+ },
+ step:function(s,p,dt){var g=sdG;if(!g)return;
+  var sc=(g.H*0.42)/50;var L=Math.max(0,Math.min(50,(g.wy-s.tubeTop)/sc));s.L=L;
+  var L1=SD_V/(4*p.f);s.amp=s.struck?Math.exp(-Math.pow((L-L1)/1.9,2)):0},
+ reads:function(s,p){var sl=sdSlope(s),v=sl?4*sl:null,L1=SD_V/(4*p.f),L=s.L||0;
+  return [[tr('تردد الشوكة f','Fork frequency f'),f(p.f,0),tr('هرتز','Hz')],
+   [tr('طول عمود الهوا L','Air column L'),f(L,1),tr('سم','cm')],
+   [tr('شدة الصوت','Loudness'),f((s.amp||0)*100,0),'%'],
+   [tr('سرعة الصوت من الرسم','Speed from the graph'),v==null?'...':f(v,0),tr('سم/ث','cm/s')]]},
+ touch:{
+  down:function(s,p,x,y){var g=sdG;if(!g)return;
+   if(Math.abs(x-g.cx)<26&&y>g.tubeTop-6&&y<g.vb){s.drag={k:'tube',dy:y-s.tubeTop};return}},
+  move:function(s,p,x,y){var g=sdG;if(!s.drag||!g)return;
+   s.tubeTop=Math.max(g.top,Math.min(g.wy-2,y-s.drag.dy))},
+  up:function(s,p,x,y){s.drag=null},cancel:function(s,p){s.drag=null}
+ },
+ draw:function(c,W,H,s,p){
+  var cx=W*.32,vw=W*.34,vx=cx-vw/2,vt=H*.40,vb=H*.62,wy=H*.47,top=H*.06;
+  var sc=(H*0.42)/50;sdG={cx:cx,vx:vx,vt:vt,vb:vb,wy:wy,top:top,H:H};
+  grid(c,W,H);
+  c.fillStyle='rgba(63,179,164,.26)';c.fillRect(vx,wy,vw,vb-wy);
+  c.strokeStyle='rgba(255,255,255,.42)';c.lineWidth=2.5;c.beginPath();c.moveTo(vx,vt);c.lineTo(vx,vb);c.lineTo(vx+vw,vb);c.lineTo(vx+vw,vt);c.stroke();
+  c.strokeStyle='rgba(126,232,214,.8)';c.lineWidth=1.5;c.beginPath();c.moveTo(vx+2,wy);c.lineTo(vx+vw-2,wy);c.stroke();
+  txt(c,tr('ماء','water'),vx+vw/2,vb-8,MUT,9.5);
+  var tt=s.tubeTop,tw=W*.13;
+  c.fillStyle='rgba(255,255,255,.06)';c.fillRect(cx-tw/2,tt,tw,vb-tt);
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.strokeRect(cx-tw/2,tt,tw,vb-tt);
+  c.strokeStyle=MINT;c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(cx-tw/2-8,tt);c.lineTo(cx+tw/2+8,tt);c.stroke();c.setLineDash([]);
+  var L=Math.max(0,Math.min(50,(wy-tt)/sc));
+  txt(c,'L = '+f(L,1)+tr(' سم',' cm'),cx-tw/2-10,tt+4,GOLD2,11,'right');
+  for(var i=1;i<=5;i++){var yy=wy-i*10*sc;if(yy<top)break;c.strokeStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(cx-tw/2,yy);c.lineTo(cx-tw/2+7,yy);c.stroke();txt(c,f(i*10,0),cx-tw/2-6,yy+3.5,MUT,8,'right')}
+  // fork
+  var fx=W*.72,fy=H*.12;
+  c.strokeStyle=s.struck?GOLD2:'#8aa3a0';c.lineWidth=4;c.beginPath();c.moveTo(fx-14,fy);c.lineTo(fx-14,fy+34);c.moveTo(fx+14,fy);c.lineTo(fx+14,fy+34);c.stroke();
+  c.lineWidth=5;c.beginPath();c.moveTo(fx-14,fy+34);c.lineTo(fx+14,fy+34);c.stroke();
+  c.beginPath();c.moveTo(fx,fy+34);c.lineTo(fx,fy+52);c.stroke();
+  if(s.struck){c.strokeStyle='rgba(126,232,214,.55)';c.lineWidth=1.5;
+   for(var k=0;k<3;k++){c.beginPath();c.arc(fx,fy+20,20+k*9,-0.9,0.9);c.stroke();c.beginPath();c.arc(fx,fy+20,20+k*9,PI-0.9,PI+0.9);c.stroke()}}
+  txt(c,f(p.f,0)+tr(' هرتز',' Hz'),fx,fy+70,MUT,10);
+  // loudness bar
+  var bx=W*.86,by=H*.10,bh=H*.34,amp=s.amp||0;
+  c.fillStyle='rgba(255,255,255,.07)';c.fillRect(bx,by,10,bh);
+  c.fillStyle=amp>0.75?MINT:'#3f7f76';c.fillRect(bx,by+bh*(1-amp),10,bh*amp);
+  txt(c,tr('الرنين','resonance'),bx+5,by-6,MUT,8.5);
+  // table
+  var tx=W*.04,tw2=W*.92,ty2=H-118,rh=14;
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty2,tw2,rh*4);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty2,tw2,rh*4);
+  var cols=[tx+tw2*.13,tx+tw2*.38,tx+tw2*.62,tx+tw2*.86],hd=['f (Hz)','L1 (cm)','1/f (s)','4fL1 (cm/s)'];
+  for(var q=0;q<4;q++)txt(c,hd[q],cols[q],ty2+rh*.72,MUT,9,'center');
+  for(var j=0;j<3;j++){var r=s.rows[j],yy2=ty2+rh*(j+1.72);
+   txt(c,r?f(r.f,0):'-',cols[0],yy2,r?INK:MUT,9.5,'center');
+   txt(c,r?f(r.L,1):'-',cols[1],yy2,r?INK:MUT,9.5,'center');
+   txt(c,r?f(1/r.f,5):'-',cols[2],yy2,r?INK:MUT,9.5,'center');
+   txt(c,r?f(4*r.f*r.L,0):'-',cols[3],yy2,r?MINT:MUT,9.5,'center')}
+  if(s.hint)txt(c,s.hint,W/2,H-42,'#ff9d8a',tr(9.2,8.8));
+  txt(c,tr('اسحب الأنبوب لفوق ولتحت','Drag the tube up and down'),W/2,H-16,MUT,tr(9.5,9));
+ },
+ });
+
+/* ---- 9. التوتر السطحي بطريقة ياجر ---- */
+var JG_G=980, JG_R=.11, jgG=null;
+function jgFit(s){var n=s.rows.length;if(n<2)return null;
+ var sx=0,sy=0,sxx=0,sxy=0,i;for(i=0;i<n;i++){var r=s.rows[i];sx+=r.h1;sy+=r.h2;sxx+=r.h1*r.h1;sxy+=r.h1*r.h2}
+ var den=n*sxx-sx*sx;if(Math.abs(den)<1e-9)return null;var sl=(n*sxy-sx*sy)/den;return{sl:sl,b:(sy-sl*sx)/n}}
+EXPS.push({id:'jaeger',name:['التوتر السطحي (ياجر)','Surface Tension by Jaeger'],ratio:1.25,
+ ctl:[],
+ btns:[[['سجّل القراءة','Record reading'],'rec'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(!s.rows){s.rows=[];s.h1=3;s.h2=0;s.hint='';s.bub=0}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.rows=[];s.h1=3;s.h2=0;s.hint='';s.bub=0;s.drag=null;return}
+  if(a==='rec'){
+   var r=0.06*(Math.random()-0.5);
+   s.h2=s.h1+1.335+r;
+   s.rows.push({h1:s.h1,h2:s.h2});if(s.rows.length>5)s.rows.shift();
+   s.hint=tr('اتسجل. غيّر العمق h1 وكرّر.','Recorded. Change the depth h1 and repeat.');return}
+ },
+ step:function(s,p,dt){s.bub=(s.bub+dt*1.2)%1},
+ reads:function(s,p){var f1=jgFit(s),g=null;
+  if(f1)g=1.0*f1.b*JG_G*1.0*JG_R/2;
+  return [[tr('عمق الشعيرة h1','Capillary depth h1'),f(s.h1,2),tr('سم','cm')],
+   [tr('فرق المانومتر h2','Manometer difference h2'),f(s.h2,2),tr('سم','cm')],
+   [tr('الميل','Slope'),f1?f(f1.sl,2):'...',''],
+   [tr('الجزء المقطوع b','Intercept b'),f1?f(f1.b,2):'...',tr('سم','cm')],
+   [tr('التوتر السطحي γ','Surface tension γ'),g==null?'...':f(g,1),tr('داين/سم','dyne/cm')]]},
+ touch:{
+  down:function(s,p,x,y){var g=jgG;if(!g)return;
+   if(Math.abs(x-g.cx)<22&&y>g.top&&y<g.wy+10){s.drag={k:'cap',dy:y-(g.wy-s.h1*g.sc)};return}},
+  move:function(s,p,x,y){var g=jgG;if(!s.drag||!g)return;
+   var d=((y-s.drag.dy)-g.wy)/g.sc;s.h1=Math.max(.5,Math.min(6,d))},
+  up:function(s,p,x,y){s.drag=null},cancel:function(s,p){s.drag=null}
+ },
+ draw:function(c,W,H,s,p){
+  var cx=W*.30,vt=H*.16,vb=H*.60,vw=W*.34,vx=cx-vw/2,wy=H*.42,sc=H*.028;
+  var mx=W*.74,mw=W*.16,mtop=H*.20,mbot=H*.56;
+  jgG={cx:cx,vx:vx,vt:vt,vb:vb,wy:wy,top:vt,sc:sc};
+  grid(c,W,H);
+  c.fillStyle='rgba(63,179,164,.26)';c.fillRect(vx,wy,vw,vb-wy);
+  c.strokeStyle='rgba(255,255,255,.42)';c.lineWidth=2.5;c.beginPath();c.moveTo(vx,vt);c.lineTo(vx,vb);c.lineTo(vx+vw,vb);c.lineTo(vx+vw,vt);c.stroke();
+  c.strokeStyle='rgba(126,232,214,.8)';c.lineWidth=1.5;c.beginPath();c.moveTo(vx+2,wy);c.lineTo(vx+vw-2,wy);c.stroke();
+  var capY=wy+s.h1*sc;
+  c.strokeStyle='#cfe0dd';c.lineWidth=3;c.beginPath();c.moveTo(cx,vt);c.lineTo(cx,capY);c.stroke();
+  c.fillStyle=MINT;c.beginPath();c.arc(cx,capY,4,0,7);c.fill();
+  var br=3+7*s.bub;c.strokeStyle='rgba(126,232,214,.75)';c.lineWidth=1.5;c.beginPath();c.arc(cx,capY+br,br,0,7);c.stroke();
+  txt(c,'h1 = '+f(s.h1,2),cx+10,capY+4,GOLD2,11,'left');
+  for(var i=1;i<=6;i++){var yy=wy+i*sc;c.strokeStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(vx,yy);c.lineTo(vx+7,yy);c.stroke();txt(c,f(i,0),vx-6,yy+3.5,MUT,8,'right')}
+  // manometer
+  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.beginPath();c.moveTo(mx,mtop);c.lineTo(mx,mbot);c.lineTo(mx+mw,mbot);c.lineTo(mx+mw,mtop);c.stroke();
+  var hh=Math.max(0,s.h2)*sc*.55,base=mbot-14;
+  c.fillStyle='rgba(224,168,0,.45)';c.fillRect(mx+3,base-hh,8,hh);
+  c.fillRect(mx+mw-11,base-4,8,4);
+  c.strokeStyle=GOLD2;c.lineWidth=1;c.beginPath();c.moveTo(mx+3,base-hh);c.lineTo(mx+mw-3,base-hh);c.stroke();
+  txt(c,'h2 = '+f(s.h2,2),mx+mw/2,mtop-8,MUT,10);
+  var ft=jgFit(s);
+  var tx=W*.04,tw2=W*.92,ty2=H-112,rh=14;
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty2,tw2,rh*4);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty2,tw2,rh*4);
+  var cols=[tx+tw2*.28,tx+tw2*.75];
+  txt(c,'h1 (cm)',cols[0],ty2+rh*.72,MUT,9,'center');txt(c,'h2 (cm)',cols[1],ty2+rh*.72,MUT,9,'center');
+  for(var j=0;j<3;j++){var r=s.rows[j],yy3=ty2+rh*(j+1.72);
+   txt(c,r?f(r.h1,2):'-',cols[0],yy3,r?INK:MUT,9.5,'center');
+   txt(c,r?f(r.h2,2):'-',cols[1],yy3,r?MINT:MUT,9.5,'center')}
+  if(s.hint)txt(c,s.hint,W/2,H-38,'#ff9d8a',tr(9.2,8.8));
+  txt(c,tr('اسحب الشعيرة لتحدد عمقها','Drag the capillary to set its depth'),W/2,H-14,MUT,tr(9.5,9));
+ },
+ });
+
+EXPL.sound={ar:['<p>الصوت موجة طولية بتنتشر في الهوا بسرعة v. لما الشوكة بتتطرق فوق أنبوب مقفول من تحت (سطح الماء)، الموجة بترتد وبتعمل موجة واقفة، والرنين بيحصل لما طول عمود الهوا يساوي ربع الطول الموجي.</p><div class="formula">v = f λ     ,     L₁ = λ/4 = v/(4f)</div><p>يعني لكل شوكة ترددها f في طول رنين أول L₁. ولو رسمنا L₁ مع 1/f، الميل بيساوي v/4:</p><div class="formula">v = 4 × slope</div>','اطرق شوكة 384 هرتز وارفع الأنبوب بالراحة لحد ما شدة الصوت توصل لأعلى قيمة، وسجّل الطول. كرّر مع كل تردد، وبعدين شوف v من ميل الرسم.'],en:['<p>Sound is a longitudinal wave travelling in air at speed v. With a tube closed at the bottom by the water surface, the wave reflects and forms a standing wave; resonance happens when the air column equals a quarter wavelength.</p><div class="formula">v = f λ     ,     L₁ = λ/4 = v/(4f)</div><p>So each fork of frequency f has a first resonance length L₁. A plot of L₁ against 1/f has slope v/4:</p><div class="formula">v = 4 × slope</div>','Strike the 384 Hz fork and raise the tube slowly until the loudness peaks, then record the length. Repeat for each frequency and read v from the slope.']};
+EXPL.jaeger={ar:['<p>سطح السائل بيتصرف كغشاء مشدود، والتوتر السطحي γ هو القوة على وحدة الطول. في طريقة ياجر بنكوّن فقاعة عند طرف شعيرة مغمورة لعمق h₁، وبنقيس فرق المانومتر h₂ لحظة ما الفقاعة تسيب.</p><div class="formula">h₂ = (d₁/d₂) h₁ + 2γ / (g d₂ r)</div><p>الميل بيساوي d₁/d₂، والجزء المقطوع b بيساوي 2γ/(g d₂ r)، يعني:</p><div class="formula">γ = b · g · d₂ · r / 2</div>','غيّر عمق الشعيرة h₁ وسجّل h₂ كل مرة، وبعدين اطلع الميل والجزء المقطوع، ومنهم γ. لو السائل ماء المفروض تطلع حوالي 72 داين/سم.'],en:['<p>A liquid surface behaves like a stretched membrane, and the surface tension γ is the force per unit length. In Jaeger\'s method a bubble is blown at the tip of a capillary dipped to a depth h₁, and the manometer difference h₂ is read just before the bubble breaks away.</p><div class="formula">h₂ = (d₁/d₂) h₁ + 2γ / (g d₂ r)</div><p>The slope is d₁/d₂ and the intercept b is 2γ/(g d₂ r), so:</p><div class="formula">γ = b · g · d₂ · r / 2</div>','Change the capillary depth h₁ and record h₂ each time, then take the slope and intercept and get γ. For water it should come out near 72 dyne/cm.']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
