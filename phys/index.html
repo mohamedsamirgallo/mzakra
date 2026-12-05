@@ -107,7 +107,8 @@ footer{color:var(--dim);font-size:12px;text-align:center;margin-top:18px}
 </form></div>
 <script>
 /* عنوان استقبال الرسائل: فاضي = الزر مخفي */
-var FEEDBACK_ENDPOINT='';
+var FEEDBACK_ENDPOINT='https://fszbnbsfhofanooaactc.supabase.co/rest/v1/rpc/site_feedback_add';
+var FEEDBACK_KEY='sb_publishable_FGgk_WZUUCFyNlW15QnCIA_HLpYOpwP';
 (function(){
 'use strict';
 var AR='0123456789',PI=Math.PI;
@@ -388,11 +389,17 @@ raf=requestAnimationFrame(loop);
  document.getElementById('fclose').onclick=function(){fm.classList.remove('on')};
  fm.addEventListener('click',function(e){if(e.target===fm)fm.classList.remove('on')});
  ff.onsubmit=function(e){e.preventDefault();var msg=document.getElementById('fmsg').value.trim(),nm=document.getElementById('fname').value.trim();
-  if(!msg){show('اكتب رسالتك الأول.','er');return}
+  if(msg.length<2){show('اكتب رسالتك الأول.','er');return}
+  if(msg.length>1000){show('الرسالة طويلة، اختصرها شوية.','er');return}
   btn.disabled=true;show('جاري الإرسال...');
   var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){ctl&&ctl.abort()},15000);
-  fetch(FEEDBACK_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,name:nm,source:'physics-lab'}),signal:ctl?ctl.signal:undefined})
-  .then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http '+r.status);document.getElementById('fmsg').value='';show('وصلتنا رسالتك، شكراً ليك.','ok')})
+  fetch(FEEDBACK_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','apikey':FEEDBACK_KEY},body:JSON.stringify({p_message:msg,p_name:nm,p_page:location.pathname}),signal:ctl?ctl.signal:undefined})
+  .then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(d){if(d&&d.ok===true){document.getElementById('fmsg').value='';show('وصلتنا رسالتك، شكراً ليك.','ok')}
+    else if(d&&d.err==='limit')show('استنى شوية.','er');
+    else if(d&&d.err==='short')show('اكتب رسالتك الأول.','er');
+    else if(d&&d.err==='long')show('الرسالة طويلة، اختصرها شوية.','er');
+    else show('الرسالة ما اتبعتتش. جرّب تاني كمان شوية.','er')})
   .catch(function(){clearTimeout(tm);show('الرسالة ما اتبعتتش. جرّب تاني كمان شوية.','er')})
   .then(function(){btn.disabled=false})}
 })();
