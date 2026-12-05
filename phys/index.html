@@ -1349,6 +1349,80 @@ EXPS.push({id:'young',name:['معامل يونج للانحناء','Young Modulu
  },
  });
 EXPL.young={ar:['<p>لو حمّلنا ساق أفقية على حاملين بوزن في النص، الساق بتنحني لتحت بمقدار y0 بيعتمد على الوزن وأبعاد الساق ومعامل يونج:</p><div class="formula">y0 = m g l³ / 4 Y r⁴</div><p>فرسم y0 مع m بيدي خط مستقيم ميله g l³/4 Y r⁴، ومنه نحسب Y.</p>','قس نصف قطر الساق r بالميكرومتر في أكتر من نقطة وخد المتوسط، وقس المسافة l بين حاملي السكينة. حط الساق أفقياً وعلّق الثقل في نصها بالظبط، صفّر المقياس عند m = 0، وبعدين زوّد الأوزان 100 جم كل مرة وسجّل الانخفاض y0. ارسم y0 مع m واحسب Y.'],en:['<p>A horizontal rod on two supports with a load at its midpoint bends by y0, which depends on the load, the rod dimensions and Young\'s modulus:</p><div class="formula">y0 = m g l³ / 4 Y r⁴</div><p>Plotting y0 against m gives a straight line of slope g l³/4 Y r⁴, which yields Y.</p>','Measure the rod radius r with the micrometer at several points and take the mean, and the distance l between the knife edges. Lay the rod horizontally and hang the weight hanger at its exact midpoint, zero the scale at m = 0, then add weights in 100 g steps and record the depression y0. Plot y0 against m and work out Y.']};
+/* ---- 18. معامل الصلابة (الالتواء) ---- */
+var RI_M1=200,RI_R1=2.5,RI_R2=.04,RI_ETA=8.0e11,riG=null;
+function riI(){return .5*RI_M1*RI_R1*RI_R1}
+function riT(L){return Math.sqrt(8*Math.PI*riI()*L/(RI_ETA*Math.pow(RI_R2,4)))}
+EXPS.push({id:'rigidity',name:['معامل الصلابة','Modulus of Rigidity'],ratio:1.25,
+ ctl:[{id:'L',label:['طول السلك (سم)','Wire length (cm)'],type:'select',opts:[['40','40'],['60','60'],['80','80'],['100','100']],val:60}],
+ btns:[[['لفّ وسيب','Twist and release'],'twist'],[['سجّل','Record'],'rec'],[['إعادة','Reset'],'reset']],
+ reset:function(s,p){if(s.ang===undefined){s.ang=0;s.t=0;s.run=false;s.sw=0;s.t20=null;s.rows=[];s.hint=''}s.drag=null},
+ act:function(s,p,a){
+  if(a==='reset'){s.ang=0;s.t=0;s.run=false;s.sw=0;s.t20=null;s.rows=[];s.hint='';return}
+  if(a==='twist'){s.ang=.35;s.t=0;s.run=true;s.sw=0;s.t20=null;s.hint=tr('عدّ 20 ذبذبة كاملة.','Counting 20 complete oscillations.');return}
+  if(a==='rec'){if(s.t20==null){s.hint=tr('سيب السلك يلف 20 مرة الأول.','Let it make 20 oscillations first.');return}
+   var L=p.L;
+   if(s.rows.some(function(q){return q.L===L})){s.hint=tr('الطول ده مسجل، جرّب طول تاني.','That length is recorded, try another.');return}
+   s.rows.push({L:L,T:s.t20/20});s.t20=null;s.hint='';return}
+ },
+ step:function(s,p,dt){
+  if(!s.run)return;
+  var T=riT(p.L),SP=3;
+  s.t+=dt*SP;
+  s.ang=.35*Math.cos(2*Math.PI*s.t/T);
+  var n=Math.floor(s.t/T*2);
+  if(n>s.sw){s.sw=n}
+  if(s.t>=20*T){s.t20=20*T;s.run=false;s.ang=0}
+ },
+ reads:function(s,p){
+  var T=riT(p.L),n=s.rows.length,eta=null,slope=null;
+  if(n>=2){var sx=0,sy=0,sxx=0,sxy=0;
+   s.rows.forEach(function(q){var tt=q.T*q.T;sx+=q.L;sy+=tt;sxx+=q.L*q.L;sxy+=q.L*tt});
+   slope=(n*sxy-sx*sy)/(n*sxx-sx*sx);
+   if(slope>0)eta=8*Math.PI*riI()/(slope*Math.pow(RI_R2,4))}
+  return [[tr('طول السلك L','Wire length L'),f(p.L,0),'cm'],
+   [tr('الزمن الدوري T','Period T'),f(T,3),'s'],
+   [tr('الزمن لـ20 ذبذبة','Time for 20'),s.t20==null?'...':f(s.t20,2),'s'],
+   [tr('العدد','Count'),String(Math.min(20,s.sw)),''],
+   [tr('عزم القصور I','Moment of inertia I'),f(riI(),1),'g·cm²'],
+   [tr('الميل (T² مع L)','Slope T² vs L'),slope==null?'...':f(slope,5),'s²/cm'],
+   [tr('معامل الصلابة η','Modulus of rigidity η'),eta==null?'...':(eta/1e11).toFixed(2)+'e11',tr('داين/سم²','dyn/cm²')]]},
+ touch:{down:function(s,p,x,y){var g=riG;if(!g||s.run)return;
+   if(Math.abs(x-g.cx)<70&&Math.abs(y-g.cy)<40){s.drag={x:x,a:s.ang}}},
+  move:function(s,p,x,y){var g=riG;if(!s.drag||!g)return;s.ang=Math.max(-.6,Math.min(.6,s.drag.a+(x-s.drag.x)*.004))},
+  up:function(s,p,x,y){if(s.drag&&Math.abs(s.ang)>.08){s.t=0;s.run=true;s.sw=0;s.t20=null;s.hint=tr('عدّ 20 ذبذبة كاملة.','Counting 20 complete oscillations.')}s.drag=null},
+  cancel:function(s,p){s.drag=null}},
+ draw:function(c,W,H,s,p){
+  grid(c,W,H);
+  var cx=W*.40,top=H*.06,cy=H*.34,rad=W*.13;
+  riG={cx:cx,cy:cy};
+  c.strokeStyle='#cfe0dd';c.lineWidth=1.6;c.beginPath();c.moveTo(cx,top);c.lineTo(cx,cy-10);c.stroke();
+  c.fillStyle='#3b4650';c.fillRect(cx-30,top-6,60,7);
+  c.save();c.translate(cx,cy);c.rotate(s.ang);
+  c.fillStyle='rgba(63,179,164,.30)';c.strokeStyle=MINT;c.lineWidth=2.5;
+  c.beginPath();c.ellipse(0,0,rad,rad*.34,0,0,7);c.fill();c.stroke();
+  c.restore();
+  txt(c,tr('أسطوانة','cylinder'),cx,cy+34,MUT,9);
+  txt(c,'m₁ = 200 g   r₁ = 2.5 cm',cx,cy+50,INK,9);
+  txt(c,'L = '+f(p.L,0)+' cm',cx+rad+16,cy-6,GOLD2,10,'left');
+  txt(c,'n = '+Math.min(20,s.sw)+' / 20',cx,cy+70,s.run?GOLD2:MINT,11);
+  var gx=W*.60,gy=H*.14,gw=W*.32,gh=H*.30;
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy+gh);c.lineTo(gx+gw,gy+gh);c.stroke();
+  var Lmax2=110,t2max=.9;
+  for(var i=0;i<s.rows.length;i++){var q=s.rows[i];c.fillStyle=GOLD2;c.beginPath();c.arc(gx+gw*(q.L/Lmax2),gy+gh*(1-(q.T*q.T)/t2max),4.5,0,7);c.fill()}
+  txt(c,'T² (s²)',gx-2,gy-6,MUT,8.5,'right');txt(c,'L (cm)',gx+gw/2,gy+gh+15,MUT,8.5);
+  var tx=W*.10,ty=H*.60,tw=W*.80,rh=16;
+  c.fillStyle='rgba(255,255,255,.04)';c.fillRect(tx,ty,tw,rh*4);
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.strokeRect(tx,ty,tw,rh*4);
+  var c1=tx+tw*.25,c2=tx+tw*.62,c3=tx+tw*.88;
+  txt(c,'L (cm)',c1,ty+12,GOLD2,9);txt(c,'T (s)',c2,ty+12,GOLD2,9);txt(c,'T² (s²)',c3,ty+12,GOLD2,9);
+  for(var j=1;j<=3;j++){var rr=s.rows[s.rows.length-j];if(!rr)break;var yy=ty+rh*(j+1);
+   txt(c,f(rr.L,0),c1,yy,INK,9.5);txt(c,f(rr.T,3),c2,yy,INK,9.5);txt(c,f(rr.T*rr.T,4),c3,yy,INK,9.5)}
+  if(s.hint)txt(c,s.hint,W/2,H-32,'#ff9d8a',tr(9.2,8.8));
+  txt(c,'η = 8π I L / T² r⁴',W/2,H-12,GOLD2,10.5);
+ },
+ });
+EXPL.rigidity={ar:['<p>لو علّقنا أسطوانة بسلك ولفيناها شوية وسيبناها، بتتذبذب حول محورها بزمن دوري:</p><div class="formula">T = 2π √(I L / c)</div><p>و c = πηr⁴/2L، فبالتالي:</p><div class="formula">η = 8π I L / T² r⁴</div>','وزن الأسطوانة m₁ وقس نصف قطرها r₁ واحسب I = ½m₁r₁². قس نصف قطر السلك r₂ بالميكرومتر وطوله L. لفّ الأسطوانة زاوية صغيرة وسيبها، وقيس زمن 20 ذبذبة كاملة، وكرر بأطوال مختلفة. ارسم T² مع L واحسب η من الميل.'],en:['<p>A cylinder hung from a wire, twisted slightly and released, oscillates about its axis with period:</p><div class="formula">T = 2π √(I L / c)</div><p>with c = πηr⁴/2L, so:</p><div class="formula">η = 8π I L / T² r⁴</div>','Weigh the cylinder m₁, measure its radius r₁ and find I = ½m₁r₁². Measure the wire radius r₂ with the micrometer and its length L. Twist the cylinder through a small angle, release it, and time 20 complete oscillations; repeat for different lengths. Plot T² against L and get η from the slope.']};
 /* ================= المحرك ================= */
 var VID={hooke:'vid/hooke.mp4',archimedes:'vid/archimedes.mp4',incline:'vid/incline.mp4'};
 function openHow(id){var src=VID[id];if(!src)return;closeHow();
