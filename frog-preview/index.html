@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تشريح الضفدع | Frog Dissection</title>
+<meta name="description" content="دليل تشريح الضفدع خطوة بخطوة بالعربي والإنجليزي لطالب العلوم: الأدوات، التحضير، الشق، والأجهزة الداخلية مع تسميات.">
+<meta name="theme-color" content="#07090a">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090a;--ink:#f1f5f4;--mut:#94a5a3;--dim:#5f7270;--teal:#2f8f83;--teal2:#3fb3a4;--mint:#7ee8d6;--gold:#e0a800;--gold2:#f6d98b;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.045)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);overflow-x:clip}
+body{font-family:"Noto Kufi Arabic",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.7;
+ background:radial-gradient(60% 35% at 50% 0,rgba(47,143,131,.26),transparent 70%),radial-gradient(40% 25% at 90% 5%,rgba(224,168,0,.10),transparent 70%),var(--bg);min-height:100vh}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px 48px}
+header{padding:22px 2px 6px;position:relative}
+.logo{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin-bottom:10px;background:linear-gradient(135deg,rgba(63,179,164,.35),rgba(224,168,0,.25));border:1px solid rgba(126,232,214,.35);font-size:26px;box-shadow:0 6px 24px rgba(47,143,131,.35)}
+.kick{font-size:12px;letter-spacing:.12em;color:var(--teal2);font-weight:700;margin:0}
+h1{margin:2px 0 0;font-size:28px;font-weight:900;background:linear-gradient(180deg,#fff 30%,#bcd5d1);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.35}
+.sub{color:var(--mut);font-size:13.5px;margin:4px 0 0}
+.lang{position:absolute;top:20px;left:0;font:inherit;font-size:12.5px;font-weight:700;color:#04110f;background:linear-gradient(135deg,var(--mint),var(--teal2));border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+html[dir=ltr] .lang{left:auto;right:0}
+nav{position:sticky;top:0;z-index:5;margin:10px -14px 12px;padding:8px 14px;background:rgba(7,9,10,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;font-size:13px;font-weight:700;color:var(--mut);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;white-space:nowrap}
+nav a.on{color:#04110f;background:linear-gradient(135deg,var(--mint),var(--teal2));border-color:transparent}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card h2{margin:0 0 8px;font-size:17px;font-weight:900;color:var(--gold2)}
+.card p{margin:6px 0;color:#d4dfdd;font-size:14.5px}
+.note{border-inline-start:3px solid var(--gold);padding:2px 10px;color:var(--gold2);font-size:13.5px;margin-top:10px;background:rgba(224,168,0,.06);border-radius:0 10px 10px 0}
+.danger{border-inline-start-color:#ff9d8a;color:#ffbfb2;background:rgba(255,157,138,.07)}
+ol.steps{margin:8px 0 0;padding-inline-start:20px}
+ol.steps li{margin:7px 0;font-size:14.5px;color:#e2ecea}
+ol.steps li b{color:var(--mint)}
+ul.labels{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+ul.labels li{display:flex;gap:10px;align-items:baseline;font-size:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+ul.labels .dot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:6px}
+ul.labels .en{color:var(--mut);font-size:12.5px;direction:ltr;unicode-bidi:isolate;margin-inline-start:auto}
+figure{margin:10px 0 0}
+svg{width:100%;display:block;border-radius:14px;background:linear-gradient(180deg,#0c1415,#091011);border:1px solid var(--line)}
+figcaption{color:var(--dim);font-size:11.5px;margin-top:6px;text-align:center}
+.svglabel{text-anchor:middle;font:700 9px "Noto Kufi Arabic",system-ui;fill:#dfe7e4}
+.svgtick{stroke:rgba(126,232,214,.55);stroke-width:1;fill:none}
+.svgorgan{stroke-width:1.6}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tool{background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:14px;padding:9px 11px;font-size:13.5px}
+.tool b{display:block;color:var(--mint);font-weight:700}
+.tool span{color:var(--mut);font-size:12px;direction:ltr;display:block}
+footer{color:var(--dim);font-size:12px;text-align:center;margin-top:20px;line-height:1.9}
+.stepper{display:flex;gap:8px;margin-top:12px;align-items:center}
+.stepper button{font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);background:rgba(63,179,164,.16);border:1px solid rgba(63,179,164,.45);border-radius:12px;padding:10px 14px;cursor:pointer}
+.stepper button:disabled{opacity:.4}
+.stepper .count{color:var(--mut);font-size:13px;margin-inline-start:auto}
+.stepbox{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;min-height:92px}
+.stepbox h3{margin:0 0 4px;font-size:14.5px;color:var(--gold2)}
+.stepbox p{margin:0;font-size:14px;color:#e2ecea}
+@media(max-width:380px){h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="lang" id="langBtn">English</button>
+  <div class="logo"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><ellipse cx="20" cy="25" rx="13" ry="10" fill="#7ee8d6"/><circle cx="13" cy="14" r="6" fill="#7ee8d6"/><circle cx="27" cy="14" r="6" fill="#7ee8d6"/><circle cx="13" cy="14" r="2.4" fill="#04110f"/><circle cx="27" cy="14" r="2.4" fill="#04110f"/><path d="M11 30 q9 6 18 0" stroke="#04110f" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+  <p class="kick" data-ar="دليل عملي — علوم سنة أولى" data-en="Practical guide — first-year science">دليل عملي — علوم سنة أولى</p>
+  <h1 data-ar="تشريح الضفدع" data-en="Frog Dissection">تشريح الضفدع</h1>
+  <p class="sub" data-ar="الأدوات، التحضير، الشق، والأجهزة الداخلية — خطوة بخطوة، بالعربي والإنجليزي" data-en="Tools, preparation, incision and the internal systems — step by step, in Arabic and English">الأدوات، التحضير، الشق، والأجهزة الداخلية — خطوة بخطوة، بالعربي والإنجليزي</p>
+</header>
+
+<nav id="nav">
+  <a href="#tools" data-ar="الأدوات" data-en="Tools">الأدوات</a>
+  <a href="#prep" data-ar="التحضير" data-en="Preparation">التحضير</a>
+  <a href="#cut" data-ar="الشق" data-en="Incision">الشق</a>
+  <a href="#dig" data-ar="الهضمي" data-en="Digestive">الهضمي</a>
+  <a href="#resp" data-ar="التنفسي" data-en="Respiratory">التنفسي</a>
+  <a href="#circ" data-ar="الدوري" data-en="Circulatory">الدوري</a>
+  <a href="#uro" data-ar="البولي والتناسلي" data-en="Urinogenital">البولي والتناسلي</a>
+  <a href="#nerv" data-ar="العصبي" data-en="Nervous">العصبي</a>
+</nav>
+
+<section class="card" id="tools">
+  <h2 data-ar="١. الأدوات" data-en="1. Tools">١. الأدوات</h2>
+  <p data-ar="جهّز الأدوات قبل ما تبدأ. أي أداة ناقصة هتخليك تعمل حركة زيادة والحركة الزيادة في التشريح بتكسر حاجة." data-en="Set out everything before you start. A missing tool makes you improvise, and improvising in a dissection breaks something.">جهّز الأدوات قبل ما تبدأ. أي أداة ناقصة هتخليك تعمل حركة زيادة والحركة الزيادة في التشريح بتكسر حاجة.</p>
+  <div class="tools">
+    <div class="tool"><b data-ar="صينية تشريح" data-en="Dissecting tray">صينية تشريح</b><span>dissecting tray</span></div>
+    <div class="tool"><b data-ar="مشرط + شفرة" data-en="Scalpel and blade">مشرط + شفرة</b><span>scalpel</span></div>
+    <div class="tool"><b data-ar="مقص صغير" data-en="Fine scissors">مقص صغير</b><span>fine scissors</span></div>
+    <div class="tool"><b data-ar="ملقاط" data-en="Forceps">ملقاط</b><span>forceps</span></div>
+    <div class="tool"><b data-ar="مِسبار / إبرة تشريح" data-en="Seeker / probe">مِسبار / إبرة تشريح</b><span>seeker</span></div>
+    <div class="tool"><b data-ar="دبابيس تثبيت" data-en="Pins">دبابيس تثبيت</b><span>pins</span></div>
+    <div class="tool"><b data-ar="قطن وشاش" data-en="Cotton wool">قطن وشاش</b><span>cotton</span></div>
+    <div class="tool"><b data-ar="مخدّر" data-en="Anaesthetic">مخدّر</b><span>chloroform / MS-222</span></div>
+    <div class="tool"><b data-ar="قفازات" data-en="Gloves">قفازات</b><span>gloves</span></div>
+    <div class="tool"><b data-ar="محلول ملحي" data-en="Normal saline">محلول ملحي</b><span>0.65% NaCl</span></div>
+  </div>
+  <div class="note" data-ar="المخدر بيتبخر بسرعة، فاستخدم برطمان محكم الغلق واشتغل في مكان جيد التهوية." data-en="The anaesthetic evaporates fast, so use a tightly closed jar and work in a ventilated place.">المخدر بيتبخر بسرعة، فاستخدم برطمان محكم الغلق واشتغل في مكان جيد التهوية.</div>
+</section>
+
+<section class="card" id="prep">
+  <h2 data-ar="٢. التحضير" data-en="2. Preparation">٢. التحضير</h2>
+  <p data-ar="الترتيب هنا مهم: تخدير، ثم قتل رحيم، ثم تثبيت. لو التثبيت اتعمل قبل التخدير الحيوان بيتعذب والحركة بتفسد الشق." data-en="Order matters here: anaesthesia, then a humane kill, then pinning. Pinning before anaesthesia hurts the animal and ruins the incision.">الترتيب هنا مهم: تخدير، ثم قتل رحيم، ثم تثبيت. لو التثبيت اتعمل قبل التخدير الحيوان بيتعذب والحركة بتفسد الشق.</p>
+  <ol class="steps" id="prepSteps">
+    <li data-ar="<b>التخدير:</b> بلّل قطنة بالكلوروفورم وحطها في برطمان محكم مع الضفدع. استنى لحد ما يفقد الحركة والاستجابة للمس (حوالي ١٠–١٥ دقيقة)." data-en="<b>Anaesthesia:</b> soak cotton wool with chloroform, put it in a closed jar with the frog, and wait until it stops moving and stops responding to touch (about 10–15 minutes)."><b>التخدير:</b> بلّل قطنة بالكلوروفورم وحطها في برطمان محكم مع الضفدع. استنى لحد ما يفقد الحركة والاستجابة للمس (حوالي ١٠–١٥ دقيقة).</li>
+    <li data-ar="<b>القتل الرحيم (pithing):</b> ثبّت الرأس لتحت، وحسّ بالثقبة الكبيرة (foramen magnum) بين الجمجمة والفقرة الأولى، وأدخل المسبار وحرّكه لتدمير المخ والحبل الشوكي." data-en="<b>Pithing:</b> hold the head down, feel the foramen magnum between the skull and the first vertebra, insert the seeker and move it to destroy the brain and spinal cord."><b>القتل الرحيم (pithing):</b> ثبّت الرأس لتحت، وحسّ بالثقبة الكبيرة (foramen magnum) بين الجمجمة والفقرة الأولى، وأدخل المسبار وحرّكه لتدمير المخ والحبل الشوكي.</li>
+    <li data-ar="<b>التثبيت:</b> حط الضفدع على ظهره (البطن لفوق) في الصينية، وثبّت الأطراف الأربعة بدبابيس ممدودة على الجانبين." data-en="<b>Pinning:</b> lay the frog on its back (ventral side up) in the tray and pin the four limbs out to the sides."><b>التثبيت:</b> حط الضفدع على ظهره (البطن لفوق) في الصينية، وثبّت الأطراف الأربعة بدبابيس ممدودة على الجانبين.</li>
+    <li data-ar="<b>الترطيب:</b> بلّل الجلد بمحلول ملحي كل شوية عشان الأنسجة متجفش وتفضل الألوان واضحة." data-en="<b>Moisture:</b> keep the skin wet with normal saline so the tissues do not dry out and the colours stay clear."><b>الترطيب:</b> بلّل الجلد بمحلول ملحي كل شوية عشان الأنسجة متجفش وتفضل الألوان واضحة.</li>
+  </ol>
+  <div class="note danger" data-ar="الضفدع حيوان فقري، والتشريح بيتم في معمل تحت إشراف. متشتغلش من غير مخدر ولا من غير قفازات، والتخلص من العينات بيكون حسب قواعد المعمل." data-en="A frog is a vertebrate and dissection happens in a supervised lab. Never work without anaesthetic or gloves, and dispose of specimens under the lab rules.">الضفدع حيوان فقري، والتشريح بيتم في معمل تحت إشراف. متشتغلش من غير مخدر ولا من غير قفازات، والتخلص من العينات بيكون حسب قواعد المعمل.</div>
+</section>
+
+<section class="card" id="cut">
+  <h2 data-ar="٣. الشق" data-en="3. The incision">٣. الشق</h2>
+  <p data-ar="القاعدة الوحيدة اللي لازم تفتكرها: ارفع الأول، بعدين اقطع. المشرط بيغرق في الأنسجة الطرية بسرعة." data-en="The one rule to remember: lift first, then cut. A scalpel sinks into soft tissue fast.">القاعدة الوحيدة اللي لازم تفتكرها: ارفع الأول، بعدين اقطع. المشرط بيغرق في الأنسجة الطرية بسرعة.</p>
+  <div class="stepbox"><h3 id="stTitle">الخطوة</h3><p id="stText"></p></div>
+  <div class="stepper"><button id="prev" data-ar="السابق" data-en="Back">السابق</button><button id="next" data-ar="التالي" data-en="Next">التالي</button><span class="count" id="stCount"></span></div>
+  <figure>
+    <svg viewBox="0 0 340 200" role="img" aria-label="ventral view incision lines">
+      <ellipse cx="170" cy="100" rx="62" ry="82" fill="#1b2a26" stroke="rgba(126,232,214,.5)" stroke-width="1.4"/>
+      <path d="M170 24 L170 176" stroke="#ff9d8a" stroke-width="2.2" stroke-dasharray="6 4"/>
+      <path d="M132 52 L208 52" stroke="rgba(255,157,138,.75)" stroke-width="1.8" stroke-dasharray="5 4"/>
+      <path d="M128 150 L212 150" stroke="rgba(255,157,138,.75)" stroke-width="1.8" stroke-dasharray="5 4"/>
+      <circle cx="104" cy="58" r="4" fill="#7ee8d6"/><circle cx="236" cy="58" r="4" fill="#7ee8d6"/>
+      <circle cx="104" cy="146" r="4" fill="#7ee8d6"/><circle cx="236" cy="146" r="4" fill="#7ee8d6"/>
+      <text class="svglabel" x="170" y="196" text-anchor="middle" data-ar="خط وسطي + شقين عرضيين" data-en="midline + two lateral cuts">خط وسطي + شقين عرضيين</text>
+      <text class="svglabel" x="248" y="30" data-ar="دبابيس" data-en="pins">دبابيس</text>
+    </svg>
+    <figcaption data-ar="رسم توضيحي — مش صورة حقيقية" data-en="Illustration — not a real photograph">رسم توضيحي — مش صورة حقيقية</figcaption>
+  </figure>
+</section>
+
+<section class="card" id="dig">
+  <h2 data-ar="٤. الجهاز الهضمي" data-en="4. Digestive system">٤. الجهاز الهضمي</h2>
+  <p data-ar="أول حاجة هتشوفها بعد ما تفتح: فصوص الكبد الكبيرة، وتحتها المعدة والأمعاء الملفوفة." data-en="The first thing you see once open: the large liver lobes, with the stomach and coiled intestine beneath.">أول حاجة هتشوفها بعد ما تفتح: فصوص الكبد الكبيرة، وتحتها المعدة والأمعاء الملفوفة.</p>
+  <figure>
+    <svg viewBox="0 0 340 230" role="img" aria-label="digestive system schematic">
+      <rect x="34" y="26" width="72" height="26" rx="12" fill="#5b3a3a" stroke="#c98b7a" class="svgorgan"/>
+      <path class="svgorgan" d="M104 46 q34 10 34 44 q0 26 -26 28 q-22 2 -22 -18 q0 -18 20 -22" fill="#7a4a3a" stroke="#d29a7a"/>
+      <path class="svgorgan" d="M126 126 q-52 24 -52 58 q0 16 20 12 q30 -8 44 -34" fill="#8a6a3a" stroke="#e0b070"/>
+      <path class="svgorgan" d="M150 176 q54 -12 78 10 q14 16 -8 24 q-36 12 -64 -8" fill="#6a7a4a" stroke="#a8c07a"/>
+      <path class="svgorgan" d="M62 108 q-26 -8 -30 14 q-4 24 20 26 q18 2 18 -16" fill="#8f3f3f" stroke="#e08a8a"/>
+      <ellipse cx="104" cy="120" rx="8" ry="6" fill="#c9b06a" stroke="#e8d49a"/>
+      <path class="svgorgan" d="M132 146 q20 -10 30 4 q10 14 -8 18 q-18 4 -24 -10" fill="#7a6a8a" stroke="#b0a0c8"/>
+      <circle cx="140" cy="192" r="6" fill="#c05a5a" stroke="#e89a9a"/>
+      <text class="svglabel" x="76" y="16" text-anchor="middle" data-ar="فم وبلعوم" data-en="mouth">فم وبلعوم</text><path class="svgtick" d="M76 20 L70 30"/>
+      <text class="svglabel" x="200" y="46" text-anchor="middle" data-ar="مريء" data-en="oesophagus">مريء</text><path class="svgtick" d="M188 50 L130 68"/>
+      <text class="svglabel" x="244" y="98" text-anchor="middle" data-ar="معدة" data-en="stomach">معدة</text><path class="svgtick" d="M230 100 L166 104"/>
+      <text class="svglabel" x="252" y="212" text-anchor="middle" data-ar="أمعاء دقيقة" data-en="small intestine">أمعاء دقيقة</text><path class="svgtick" d="M236 204 L206 188"/>
+      <text class="svglabel" x="86" y="212" text-anchor="middle" data-ar="طحال" data-en="spleen">طحال</text><path class="svgtick" d="M96 204 L134 196"/>
+      <text class="svglabel" x="52" y="72" text-anchor="middle" data-ar="كبد" data-en="liver">كبد</text><path class="svgtick" d="M52 78 L50 106"/>
+      <text class="svglabel" x="60" y="176" text-anchor="middle" data-ar="حوصلة" data-en="gall bladder">حوصلة</text><path class="svgtick" d="M76 170 L98 128"/>
+      <text class="svglabel" x="212" y="128" text-anchor="middle" data-ar="بنكرياس" data-en="pancreas">بنكرياس</text><path class="svgtick" d="M200 132 L160 152"/>
+      
+    </svg>
+    <figcaption data-ar="رسم تخطيطي للجهاز الهضمي" data-en="Schematic of the digestive tract">رسم تخطيطي للجهاز الهضمي</figcaption>
+  </figure>
+  <ul class="labels">
+    <li><span class="dot" style="background:#c98b7a"></span><span data-ar="تجويف الفم والبلعوم" data-en="Buccal cavity and pharynx">تجويف الفم والبلعوم</span><span class="en">buccal cavity</span></li>
+    <li><span class="dot" style="background:#d29a7a"></span><span data-ar="المريء (قصير)" data-en="Oesophagus (short)">المريء (قصير)</span><span class="en">oesophagus</span></li>
+    <li><span class="dot" style="background:#e0b070"></span><span data-ar="المعدة" data-en="Stomach">المعدة</span><span class="en">stomach</span></li>
+    <li><span class="dot" style="background:#a8c07a"></span><span data-ar="الاثنا عشر واللفائفي (أمعاء دقيقة)" data-en="Duodenum and ileum (small intestine)">الاثنا عشر واللفائفي (أمعاء دقيقة)</span><span class="en">small intestine</span></li>
+    <li><span class="dot" style="background:#8a6a3a"></span><span data-ar="القولون (أمعاء غليظة) ثم المذرق" data-en="Large intestine, then cloaca">القولون (أمعاء غليظة) ثم المذرق</span><span class="en">large intestine / cloaca</span></li>
+    <li><span class="dot" style="background:#e08a8a"></span><span data-ar="الكبد (فصوص) والحوصلة المرارية" data-en="Liver lobes and gall bladder">الكبد (فصوص) والحوصلة المرارية</span><span class="en">liver / gall bladder</span></li>
+    <li><span class="dot" style="background:#b0a0c8"></span><span data-ar="البنكرياس (بين المعدة والاثنا عشر)" data-en="Pancreas, between stomach and duodenum">البنكرياس (بين المعدة والاثنا عشر)</span><span class="en">pancreas</span></li>
+    <li><span class="dot" style="background:#e8d49a"></span><span data-ar="الطحال (جسم صغير أحمر)" data-en="Spleen, a small red body">الطحال (جسم صغير أحمر)</span><span class="en">spleen</span></li>
+  </ul>
+  <div class="note" data-ar="افتح المعدة والأمعاء بطولها بمقص صغير وشوف محتواها: الحشرات بتديك فكرة عن نوع التغذية." data-en="Open the stomach and intestine lengthwise with fine scissors and look at the contents: insects tell you what it had been eating.">افتح المعدة والأمعاء بطولها بمقص صغير وشوف محتواها: الحشرات بتديك فكرة عن نوع التغذية.</div>
+</section>
+
+<section class="card" id="resp">
+  <h2 data-ar="٥. الجهاز التنفسي" data-en="5. Respiratory system">٥. الجهاز التنفسي</h2>
+  <p data-ar="الرئتان في الضفدع صغيرتين وبسيطتين، وده طبيعي: الجلد نفسه بيتنفس. عشان كده الضفدع بيقدر يفضل تحت الماء فترة." data-en="The frog's lungs are small and simple, and that is normal: the skin breathes too, which is why a frog can stay under water for a while.">الرئتان في الضفدع صغيرتين وبسيطتين، وده طبيعي: الجلد نفسه بيتنفس. عشان كده الضفدع بيقدر يفضل تحت الماء فترة.</p>
+  <figure>
+    <svg viewBox="0 0 340 170" role="img" aria-label="lungs schematic">
+      <ellipse cx="120" cy="60" rx="34" ry="26" fill="#c98b9a" stroke="#e8a8b8" class="svgorgan"/>
+      <ellipse cx="196" cy="60" rx="34" ry="26" fill="#c98b9a" stroke="#e8a8b8" class="svgorgan"/>
+      <path d="M158 40 L158 84" stroke="#dfe7e4" stroke-width="3"/>
+      <path d="M158 84 q-14 8 -22 10 M158 84 q14 8 22 10" stroke="#dfe7e4" stroke-width="2" fill="none"/>
+      <circle cx="158" cy="30" r="5" fill="#7ee8d6"/>
+      <text class="svglabel" x="60" y="26" data-ar="رئة" data-en="lung">رئة</text><path class="svgtick" d="M96 30 L108 48"/>
+      <text class="svglabel" x="222" y="26" data-ar="رئة" data-en="lung">رئة</text><path class="svgtick" d="M222 32 L208 48"/>
+      <text class="svglabel" x="170" y="24" data-ar="مزمار" data-en="glottis">مزمار</text><path class="svgtick" d="M166 26 L160 28"/>
+      <text class="svglabel" x="110" y="150" data-ar="قصبة هوائية قصيرة" data-en="short trachea">قصبة هوائية قصيرة</text><path class="svgtick" d="M156 96 L146 142"/>
+    </svg>
+    <figcaption data-ar="الرئتان والمزمار" data-en="Lungs and glottis">الرئتان والمزمار</figcaption>
+  </figure>
+  <ul class="labels">
+    <li><span class="dot" style="background:#e8a8b8"></span><span data-ar="الرئتان (كيسان رقيقان)" data-en="Two thin-walled lungs">الرئتان (كيسان رقيقان)</span><span class="en">lungs</span></li>
+    <li><span class="dot" style="background:#7ee8d6"></span><span data-ar="المزمار (فتحة الممر الهوائي)" data-en="Glottis, the airway opening">المزمار (فتحة الممر الهوائي)</span><span class="en">glottis</span></li>
+    <li><span class="dot" style="background:#dfe7e4"></span><span data-ar="القصبة الهوائية القصيرة" data-en="Short trachea">القصبة الهوائية القصيرة</span><span class="en">trachea</span></li>
+    <li><span class="dot" style="background:#94a5a3"></span><span data-ar="التنفس الجلدي (مش عضو تشوفه، لكنه سبب صغر الرئتين)" data-en="Cutaneous respiration (no organ to see, but it is why the lungs are small)">التنفس الجلدي (مش عضو تشوفه، لكنه سبب صغر الرئتين)</span><span class="en">skin respiration</span></li>
+  </ul>
+</section>
+
+<section class="card" id="circ">
+  <h2 data-ar="٦. الجهاز الدوري" data-en="6. Circulatory system">٦. الجهاز الدوري</h2>
+  <p data-ar="القلب تلات حجرات: أذينان وبطين واحد، وده اللي بيفرّق الضفدع عن الثدييات. الدم المؤكسج وغير المؤكسج بيختلط في البطين." data-en="The heart has three chambers: two atria and one ventricle, which separates frogs from mammals. Oxygenated and deoxygenated blood mix in the ventricle.">القلب تلات حجرات: أذينان وبطين واحد، وده اللي بيفرّق الضفدع عن الثدييات. الدم المؤكسج وغير المؤكسج بيختلط في البطين.</p>
+  <figure>
+    <svg viewBox="0 0 340 190" role="img" aria-label="heart schematic">
+      <path class="svgorgan" d="M150 60 q20 -18 40 0 q16 16 0 40 q-20 22 -40 0 q-16 -24 0 -40" fill="#a8443f" stroke="#e0796f"/>
+      <ellipse cx="150" cy="52" rx="20" ry="14" fill="#8a6a9a" stroke="#b8a0c8" class="svgorgan"/>
+      <ellipse cx="190" cy="52" rx="20" ry="14" fill="#8a6a9a" stroke="#b8a0c8" class="svgorgan"/>
+      <path d="M170 108 q0 22 0 34" stroke="#e0a800" stroke-width="3" fill="none"/>
+      <path d="M170 142 q-40 14 -70 26" stroke="#e0a800" stroke-width="2.4" fill="none"/>
+      <path d="M170 142 q40 14 70 26" stroke="#e0a800" stroke-width="2.4" fill="none"/>
+      <text class="svglabel" x="92" y="42" data-ar="أذين أيمن" data-en="right atrium">أذين أيمن</text><path class="svgtick" d="M116 46 L134 52"/>
+      <text class="svglabel" x="222" y="42" data-ar="أذين أيسر" data-en="left atrium">أذين أيسر</text><path class="svgtick" d="M214 46 L204 54"/>
+      <text class="svglabel" x="238" y="112" data-ar="بطين" data-en="ventricle">بطين</text><path class="svgtick" d="M224 112 L196 112"/>
+      <text class="svglabel" x="248" y="146" data-ar="مخروط شرياني" data-en="conus arteriosus">مخروط شرياني</text><path class="svgtick" d="M232 146 L178 132"/>
+      <text class="svglabel" x="70" y="180" data-ar="أبهر ظهري" data-en="dorsal aorta">أبهر ظهري</text><path class="svgtick" d="M86 176 L110 170"/>
+    </svg>
+    <figcaption data-ar="القلب والأوعية الكبيرة" data-en="Heart and great vessels">القلب والأوعية الكبيرة</figcaption>
+  </figure>
+  <ul class="labels">
+    <li><span class="dot" style="background:#b8a0c8"></span><span data-ar="الأذينان (يمين ويسار)" data-en="Right and left atria">الأذينان (يمين ويسار)</span><span class="en">atria</span></li>
+    <li><span class="dot" style="background:#e0796f"></span><span data-ar="البطين الواحد" data-en="Single ventricle">البطين الواحد</span><span class="en">ventricle</span></li>
+    <li><span class="dot" style="background:#e0a800"></span><span data-ar="المخروط الشرياني والأبهر الظهري" data-en="Conus arteriosus and dorsal aorta">المخروط الشرياني والأبهر الظهري</span><span class="en">conus arteriosus / aorta</span></li>
+    <li><span class="dot" style="background:#7ee8d6"></span><span data-ar="الجيب الوريدي (خلف القلب)" data-en="Sinus venosus, behind the heart">الجيب الوريدي (خلف القلب)</span><span class="en">sinus venosus</span></li>
+  </ul>
+  <div class="note" data-ar="القلب بينبض بعد الموت لفترة، فلو شفته بيتحرك ده مش دليل إن الضفدع حي. القتل الرحيم اتعمل في خطوة التحضير." data-en="A frog heart can keep beating after death, so a moving heart is not proof the animal is alive. The humane kill happened in the preparation step.">القلب بينبض بعد الموت لفترة، فلو شفته بيتحرك ده مش دليل إن الضفدع حي. القتل الرحيم اتعمل في خطوة التحضير.</div>
+</section>
+
+<section class="card" id="uro">
+  <h2 data-ar="٧. الجهاز البولي والتناسلي" data-en="7. Urinogenital system">٧. الجهاز البولي والتناسلي</h2>
+  <p data-ar="في الضفدع الجهازين مرتبطين تشريحياً، وعشان كده بيتدرسوا مع بعض. الكليتان طويلتان على جانبي العمود الفقري، وتحتهما الأجسام الدهنية الصفراء." data-en="In the frog the two systems are anatomically linked, so they are studied together. The long kidneys lie either side of the vertebral column, with yellow fat bodies below them.">في الضفدع الجهازين مرتبطين تشريحياً، وعشان كده بيتدرسوا مع بعض. الكليتان طويلتان على جانبي العمود الفقري، وتحتهما الأجسام الدهنية الصفراء.</p>
+  <figure>
+    <svg viewBox="0 0 340 214" role="img" aria-label="urinogenital schematic">
+      <path class="svgorgan" d="M110 30 q-16 40 0 80 q10 20 26 6 q10 -14 2 -40 q-6 -30 -28 -46" fill="#8a5a6a" stroke="#c88a9a"/>
+      <path class="svgorgan" d="M230 30 q16 40 0 80 q-10 20 -26 6 q-10 -14 -2 -40 q6 -30 28 -46" fill="#8a5a6a" stroke="#c88a9a"/>
+      <ellipse cx="132" cy="120" rx="18" ry="12" fill="#e0c86a" stroke="#f0e0a0"/>
+      <ellipse cx="208" cy="120" rx="18" ry="12" fill="#e0c86a" stroke="#f0e0a0"/>
+      <circle cx="170" cy="150" r="20" fill="#c9c07a" stroke="#e8e0a8" class="svgorgan"/>
+      <path d="M140 132 q16 18 24 22 M200 132 q-16 18 -24 22" stroke="#dfe7e4" stroke-width="1.8" fill="none"/>
+      <text class="svglabel" x="76" y="26" data-ar="كلية" data-en="kidney">كلية</text><path class="svgtick" d="M84 30 L104 44"/>
+      <text class="svglabel" x="100" y="152" data-ar="جسم دهني" data-en="fat body">جسم دهني</text><path class="svgtick" d="M116 146 L130 128"/>
+      <text class="svglabel" x="266" y="132" data-ar="خصية/مبيض" data-en="testis / ovary">خصية/مبيض</text><path class="svgtick" d="M246 128 L220 122"/>
+      <text class="svglabel" x="170" y="206" data-ar="مثانة بولية" data-en="urinary bladder">مثانة بولية</text><path class="svgtick" d="M170 198 L170 172"/>
+    </svg>
+    <figcaption data-ar="الكلى والأجسام الدهنية والغدد التناسلية" data-en="Kidneys, fat bodies and gonads">الكلى والأجسام الدهنية والغدد التناسلية</figcaption>
+  </figure>
+  <ul class="labels">
+    <li><span class="dot" style="background:#c88a9a"></span><span data-ar="الكليتان (طويلتان، على جانبي العمود الفقري)" data-en="Kidneys, long and either side of the spine">الكليتان (طويلتان، على جانبي العمود الفقري)</span><span class="en">kidneys</span></li>
+    <li><span class="dot" style="background:#f0e0a0"></span><span data-ar="الأجسام الدهنية (صفراء، بتغذي الغدد في موسم التكاثر)" data-en="Fat bodies, yellow, feeding the gonads in the breeding season">الأجسام الدهنية (صفراء، بتغذي الغدد في موسم التكاثر)</span><span class="en">fat bodies</span></li>
+    <li><span class="dot" style="background:#e8e0a8"></span><span data-ar="المثانة البولية (كيس شفاف في الحوض)" data-en="Urinary bladder, a clear sac in the pelvis">المثانة البولية (كيس شفاف في الحوض)</span><span class="en">urinary bladder</span></li>
+    <li><span class="dot" style="background:#dfe7e4"></span><span data-ar="الحالبان" data-en="Ureters">الحالبان</span><span class="en">ureters</span></li>
+    <li><span class="dot" style="background:#c9c07a"></span><span data-ar="الخصية (ذكر) أو المبيض المليان بيض (أنثى)" data-en="Testis (male) or an egg-filled ovary (female)">الخصية (ذكر) أو المبيض المليان بيض (أنثى)</span><span class="en">testis / ovary</span></li>
+    <li><span class="dot" style="background:#94a5a3"></span><span data-ar="قناة بيدر (في الذكر، داخل الكلية)" data-en="Bidder's canal, inside the kidney in the male">قناة بيدر (في الذكر، داخل الكلية)</span><span class="en">Bidder's canal</span></li>
+  </ul>
+  <div class="note" data-ar="تحديد النوع سهل: لو لقيت بيض أسود صغير في المبيض يبقى أنثى، ولو لقيت خصيتين صغيرتين بيضاويتين يبقى ذكر." data-en="Sexing is easy: small black eggs in the ovary means female; two small oval testes means male.">تحديد النوع سهل: لو لقيت بيض أسود صغير في المبيض يبقى أنثى، ولو لقيت خصيتين صغيرتين بيضاويتين يبقى ذكر.</div>
+</section>
+
+<section class="card" id="nerv">
+  <h2 data-ar="٨. الجهاز العصبي" data-en="8. Nervous system">٨. الجهاز العصبي</h2>
+  <p data-ar="المخ بيتكشف بعد ما تقص الجمجمة من فوق. خمس مناطق ورا بعض من قدام لورا، وكل واحدة ليها وظيفة." data-en="The brain is exposed after cutting the skull from above: five regions in a row, front to back, each with its own job.">المخ بيتكشف بعد ما تقص الجمجمة من فوق. خمس مناطق ورا بعض من قدام لورا، وكل واحدة ليها وظيفة.</p>
+  <figure>
+    <svg viewBox="0 0 340 200" role="img" aria-label="brain dorsal view">
+      <path class="svgorgan" d="M34 100 q12 -26 38 -24 q16 2 18 18 l0 12 q-2 16 -18 18 q-26 2 -38 -24 z" fill="#7a6a9a" stroke="#b0a0c8"/>
+      <path class="svgorgan" d="M96 100 q14 -28 36 -26 q20 2 20 26 q0 24 -20 26 q-22 2 -36 -26 z" fill="#6a7a9a" stroke="#a0b8c8"/>
+      <path class="svgorgan" d="M152 100 q12 -22 30 -20 q16 2 16 20 q0 18 -16 20 q-18 2 -30 -20 z" fill="#5a8a7a" stroke="#8fc8b0"/>
+      <path class="svgorgan" d="M198 100 q10 -20 26 -18 q14 2 14 18 q0 16 -14 18 q-16 2 -26 -18 z" fill="#9a7a5a" stroke="#c8b090"/>
+      <path class="svgorgan" d="M238 100 q8 -16 22 -14 q12 2 12 14 q0 12 -12 14 q-14 2 -22 -14 z" fill="#8a5a5a" stroke="#c89a9a"/>
+      <text class="svglabel" x="18" y="44" data-ar="فص شمي" data-en="olfactory">فص شمي</text><path class="svgtick" d="M42 50 L52 76"/>
+      <text class="svglabel" x="196" y="34" data-ar="فص بصري" data-en="optic lobe">فص بصري</text><path class="svgtick" d="M214 40 L212 78"/>
+      <text class="svglabel" x="252" y="52" data-ar="مخيخ" data-en="cerebellum">مخيخ</text><path class="svgtick" d="M262 58 L256 84"/>
+      <text class="svglabel" x="70" y="168" data-ar="نصف كرة مخي" data-en="cerebral hemisphere">نصف كرة مخي</text><path class="svgtick" d="M112 160 L116 128"/>
+      <text class="svglabel" x="150" y="192" data-ar="مهاد" data-en="diencephalon">مهاد</text><path class="svgtick" d="M164 184 L168 124"/>
+      <text class="svglabel" x="238" y="172" data-ar="نخاع مستطيل" data-en="medulla">نخاع مستطيل</text><path class="svgtick" d="M250 164 L256 118"/>
+    </svg>
+    <figcaption data-ar="المخ من أعلى — من قدام (شمال) لورا (يمين)" data-en="Brain from above — front (left) to back (right)">المخ من أعلى — من قدام (شمال) لورا (يمين)</figcaption>
+  </figure>
+  <ul class="labels">
+    <li><span class="dot" style="background:#b0a0c8"></span><span data-ar="الفص الشمي (الشم)" data-en="Olfactory lobe, smell">الفص الشمي (الشم)</span><span class="en">olfactory lobe</span></li>
+    <li><span class="dot" style="background:#a0b8c8"></span><span data-ar="نصف الكرة المخي (التعلم والحركة الإرادية)" data-en="Cerebral hemisphere, learning and voluntary movement">نصف الكرة المخي (التعلم والحركة الإرادية)</span><span class="en">cerebral hemisphere</span></li>
+    <li><span class="dot" style="background:#8fc8b0"></span><span data-ar="المهاد (مركز التنسيق والغدة النخامية)" data-en="Diencephalon, relay centre and pituitary">المهاد (مركز التنسيق والغدة النخامية)</span><span class="en">diencephalon</span></li>
+    <li><span class="dot" style="background:#c8b090"></span><span data-ar="الفص البصري (الرؤية)" data-en="Optic lobe, vision">الفص البصري (الرؤية)</span><span class="en">optic lobe</span></li>
+    <li><span class="dot" style="background:#c89a9a"></span><span data-ar="المخيخ (صغير جداً — توازن)" data-en="Cerebellum, very small, balance">المخيخ (صغير جداً — توازن)</span><span class="en">cerebellum</span></li>
+    <li><span class="dot" style="background:#94a5a3"></span><span data-ar="النخاع المستطيل (التنفس والدورة)" data-en="Medulla oblongata, breathing and circulation">النخاع المستطيل (التنفس والدورة)</span><span class="en">medulla oblongata</span></li>
+    <li><span class="dot" style="background:#7ee8d6"></span><span data-ar="العصب الوركي (أكبر عصب في الفخذ)" data-en="Sciatic nerve, the largest nerve in the thigh">العصب الوركي (أكبر عصب في الفخذ)</span><span class="en">sciatic nerve</span></li>
+  </ul>
+</section>
+
+<footer>
+  <p data-ar="الرسومات في الصفحة تخطيطية ومولّدة للتوضيح، مش صور تشريح حقيقية." data-en="The drawings on this page are schematic illustrations made for teaching, not real dissection photographs.">الرسومات في الصفحة تخطيطية ومولّدة للتوضيح، مش صور تشريح حقيقية.</p>
+  <p data-ar="نسخة معاينة — لسه مش منشورة" data-en="Preview build — not published yet">نسخة معاينة — لسه مش منشورة</p>
+</footer>
+</div>
+<script>
+var STEPS=[
+ {ar:'<b>١. ارفع الجلد:</b> امسك جلد البطن بملقاط في المنتصف وارفع لفوق، واقطع شق صغير جداً بالمشرط. لو المشرط نزل لتحت أكتر من اللازم هتجرح العضلات.',en:'<b>1. Lift the skin:</b> pinch the belly skin at the midline with forceps, pull it up and make a very small cut. If the blade goes too deep it cuts the muscle.'},
+ {ar:'<b>٢. الشق الوسيط:</b> كمّل القص بمقص صغير من تحت الفك (العظم اللامي) لحد الحوض، على طول الخط الوسطي، وانت رافع الجلد.',en:'<b>2. Midline cut:</b> continue with fine scissors from below the jaw (hyoid) down to the pelvis along the midline, keeping the skin lifted.'},
+ {ar:'<b>٣. الشقان العرضيان:</b> اقطع خطين عرضيين، واحد عند الصدر وواحد عند أسفل البطن، عشان الشُرفة تتفتح وتتثبت.',en:'<b>3. Two lateral cuts:</b> make one cross cut at the chest and one low in the belly so the flaps open and pin flat.'},
+ {ar:'<b>٤. التثبيت والفحص:</b> ثبّت الشُرفتين على الجانبين، اسحب الجلد برفق، وابدأ من الكبد والقلب كعلامات أساسية.',en:'<b>4. Pin and survey:</b> pin the flaps to the sides, ease the skin back, and start from the liver and heart as landmarks.'}
+];
+var lang='ar';
+function applyLang(l){
+  lang=l;
+  document.documentElement.lang=l;
+  document.documentElement.dir=(l==='ar')?'rtl':'ltr';
+  document.querySelectorAll('[data-ar]').forEach(function(el){
+    var v=el.getAttribute('data-'+l);
+    if(v!=null){ if(el.tagName==='LI'&&v.indexOf('<b>')>-1){el.innerHTML=v}else{el.textContent=v} }
+  });
+  document.getElementById('langBtn').textContent=(l==='ar')?'English':'عربي';
+  drawStep();
+}
+var cur=0;
+function drawStep(){
+  document.getElementById('stTitle').textContent=(lang==='ar'?'الخطوة ':'Step ')+(cur+1)+' / '+STEPS.length;
+  document.getElementById('stText').innerHTML=STEPS[cur][lang];
+  document.getElementById('stCount').textContent=(cur+1)+' / '+STEPS.length;
+  document.getElementById('prev').disabled=(cur===0);
+  document.getElementById('next').disabled=(cur===STEPS.length-1);
+}
+document.getElementById('langBtn').onclick=function(){applyLang(lang==='ar'?'en':'ar')};
+document.getElementById('prev').onclick=function(){if(cur>0){cur--;drawStep()}};
+document.getElementById('next').onclick=function(){if(cur<STEPS.length-1){cur++;drawStep()}};
+applyLang('ar');
+var secs=document.querySelectorAll('section.card');
+window.addEventListener('scroll',function(){
+  var y=window.scrollY+120,act=null;
+  secs.forEach(function(s){if(s.offsetTop<=y)act=s.id});
+  document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+act)});
+},{passive:true});
+</script>
+</body>
+</html>
