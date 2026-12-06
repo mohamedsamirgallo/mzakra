@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تشريح ثلاثي الأبعاد — معاينة</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#07090a;--ink:#f1f5f4;--mut:#94a5a3;--mint:#7ee8d6;--teal2:#3fb3a4;--gold2:#f6d98b;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Noto Kufi Arabic",system-ui,"Segoe UI",Tahoma,Arial;overflow:hidden}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.top{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;z-index:6}
+button{font:inherit;font-size:12.5px;font-weight:700;color:#04110f;background:linear-gradient(135deg,var(--mint),var(--teal2));border:0;border-radius:999px;padding:9px 14px;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.09);color:var(--ink);border:1px solid var(--line)}
+.stages{position:fixed;top:56px;left:10px;right:10px;display:flex;gap:6px;z-index:6}
+.stages span{flex:1;text-align:center;font-size:11.5px;font-weight:700;color:var(--mut);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:6px 4px}
+.stages span.on{color:#04110f;background:linear-gradient(135deg,var(--mint),var(--teal2));border-color:transparent}
+#name,#hint,#credit,.stages{pointer-events:none}
+#name{position:fixed;left:12px;right:12px;bottom:96px;text-align:center;font-size:17px;font-weight:800;color:var(--gold2);min-height:26px;z-index:6;text-shadow:0 2px 12px #000}
+#hint{position:fixed;left:12px;right:12px;bottom:64px;text-align:center;font-size:12.5px;color:var(--mut);z-index:6}
+#credit{position:fixed;left:12px;right:12px;bottom:10px;text-align:center;font-size:10.5px;color:#6d7f7d;z-index:6;line-height:1.5}
+#scalpel{position:fixed;width:34px;height:34px;margin:-30px 0 0 -6px;pointer-events:none;z-index:7;display:none;transform:rotate(-18deg)}
+#scalpel svg{width:100%;height:100%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top">
+  <button id="lang" class="ghost">English</button>
+  <button id="reset" class="ghost">إعادة</button>
+  <button id="tip" class="ghost">؟</button>
+</div>
+<div class="stages"><span id="s0" class="on">الجلد</span><span id="s1">العضلات</span><span id="s2">التجويف</span></div>
+<div id="scalpel"><svg viewBox="0 0 40 40"><path d="M6 34 L26 12" stroke="#dfe7e4" stroke-width="3"/><path d="M26 12 q10 -6 8 4 q-2 8 -10 6 z" fill="#cfe0dd"/><rect x="2" y="32" width="8" height="6" rx="2" fill="#3fb3a4"/></svg></div>
+<div id="name"></div>
+<div id="hint"></div>
+<div id="credit">النموذج الحقيقي من سلسلة Bill Ryerson (CC BY) — معاينة بهيكل تجريبي مؤقت</div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();S.background=new THREE.Color(0x07090a);
+const cam=new THREE.PerspectiveCamera(45,1,.1,200);cam.position.set(0,3.4,7.4);cam.lookAt(0,.1,0);
+S.add(new THREE.HemisphereLight(0xcfeaff,0x0d1214,1.15));
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(4,7,6);S.add(key);
+const rim=new THREE.DirectionalLight(0x7ee8d6,.55);rim.position.set(-6,3,-5);S.add(rim);
+const frog=new THREE.Group();S.add(frog);
+const MAT={
+ skin:new THREE.MeshStandardMaterial({color:0x4e9a67,roughness:.8,metalness:.03,transparent:true}),
+ skinIn:new THREE.MeshStandardMaterial({color:0xc98b7a,roughness:.9,side:THREE.DoubleSide}),
+ muscle:new THREE.MeshStandardMaterial({color:0x9c4a48,roughness:.85}),
+ cavity:new THREE.MeshStandardMaterial({color:0x2a1a1a,roughness:.95}),
+ heart:new THREE.MeshStandardMaterial({color:0xc0453f,roughness:.5,emissive:0x000000}),
+ lung:new THREE.MeshStandardMaterial({color:0xd98fa0,roughness:.7,emissive:0x000000}),
+ liver:new THREE.MeshStandardMaterial({color:0x7f3030,roughness:.65,emissive:0x000000}),
+ stomach:new THREE.MeshStandardMaterial({color:0xb0784a,roughness:.7,emissive:0x000000}),
+ gut:new THREE.MeshStandardMaterial({color:0x8a8a4a,roughness:.8,emissive:0x000000}),
+ kidney:new THREE.MeshStandardMaterial({color:0x9a5a6a,roughness:.7,emissive:0x000000})
+};
+// ---- body: two skin halves that swing open, a muscle shell, then the cavity
+function half(sign){
+  const g=new THREE.SphereGeometry(1,32,22,0,Math.PI);
+  const m=new THREE.Mesh(g,MAT.skin);
+  m.rotation.y=sign>0?0:Math.PI;
+  m.scale.set(1.15,.72,1.55);
+  const pivot=new THREE.Group();pivot.add(m);return pivot;
+}
+const skinL=half(1),skinR=half(-1);frog.add(skinL);frog.add(skinR);
+const bodyMuscle=new THREE.Mesh(new THREE.SphereGeometry(1,32,22),MAT.muscle);
+bodyMuscle.scale.set(1.1,.68,1.5);frog.add(bodyMuscle);
+const cavity=new THREE.Mesh(new THREE.SphereGeometry(1,32,22),MAT.cavity);
+cavity.scale.set(1.02,.6,1.42);frog.add(cavity);
+// head + eyes + limbs stay outside the opening
+const headMat=new THREE.MeshStandardMaterial({color:0x5aa873,roughness:.8});
+const head=new THREE.Mesh(new THREE.SphereGeometry(.78,26,18),headMat);head.position.set(0,.12,1.45);head.scale.set(1,.72,.95);frog.add(head);
+[-.42,.42].forEach(x=>{
+  const e=new THREE.Mesh(new THREE.SphereGeometry(.22,18,14),new THREE.MeshStandardMaterial({color:0xf3d27a,roughness:.3}));e.position.set(x,.6,1.72);frog.add(e);
+  const p=new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),new THREE.MeshStandardMaterial({color:0x0a0d0d}));p.position.set(x,.64,1.87);frog.add(p);
+});
+function limb(x,z,r){
+  const g=new THREE.Group();g.position.set(x,-.2,z);
+  const a=new THREE.Mesh(new THREE.CylinderGeometry(.14,.11,1.0,10),headMat);a.position.y=-.25;a.rotation.x=r*.5;g.add(a);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.11,.08,.9,10),headMat);b.position.set(0,-.72,.42);b.rotation.x=r;g.add(b);
+  frog.add(g);
+}
+limb(-.72,.75,.9);limb(.72,.75,.9);limb(-.72,-.85,-.9);limb(.72,-.85,-.9);
+// ---- organs (placeholders until the real scan meshes arrive)
+const organs=[];
+function organ(ar,en,geo,mat,pos,scl){
+  const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scl)m.scale.set(...scl);
+  m.userData={ar,en};m.visible=false;frog.add(m);organs.push(m);return m;
+}
+organ('القلب','Heart',new THREE.SphereGeometry(.19,18,14),MAT.heart,[0,.1,.6],[1,.9,.9]);
+organ('الرئة اليمنى','Right lung',new THREE.SphereGeometry(.23,16,12),MAT.lung,[-.34,.24,.3],[.8,1.1,.8]);
+organ('الرئة اليسرى','Left lung',new THREE.SphereGeometry(.23,16,12),MAT.lung,[.34,.24,.3],[.8,1.1,.8]);
+organ('الكبد','Liver',new THREE.SphereGeometry(.4,18,14),MAT.liver,[0,-.04,-.06],[1.05,.5,1.15]);
+organ('المعدة','Stomach',new THREE.CapsuleGeometry(.17,.38,8,14),MAT.stomach,[-.28,0,-.52],[1,1,.9]);
+organ('الأمعاء','Intestine',new THREE.TorusGeometry(.3,.1,10,26),MAT.gut,[.2,-.1,-.72],[1,1,.6]);
+organ('الكلية اليمنى','Right kidney',new THREE.CapsuleGeometry(.1,.3,8,12),MAT.kidney,[-.22,-.08,-1.0],[1,1,.8]);
+organ('الكلية اليسرى','Left kidney',new THREE.CapsuleGeometry(.1,.3,8,12),MAT.kidney,[.22,-.08,-1.0],[1,1,.8]);
+// ---- real scan meshes: drop the four CC BY .glb files in models/ and each one replaces its placeholder
+const MODELS={skin:'models/skin.glb',muscles:'models/muscles.glb',cavity:'models/cavity.glb',heart:'models/heart.glb'};
+const loaded={};
+const gltfLoader=new GLTFLoader();
+Object.entries(MODELS).forEach(([k,url])=>gltfLoader.load(url,g=>{
+  const o=g.scene;
+  const box=new THREE.Box3().setFromObject(o),c=new THREE.Vector3(),sz=new THREE.Vector3();
+  box.getCenter(c);box.getSize(sz);
+  const sc=3.2/Math.max(sz.x,sz.y,sz.z);
+  o.position.sub(c.multiplyScalar(sc));
+  o.scale.setScalar(sc);
+  o.traverse(n=>{if(n.isMesh){n.material.side=THREE.DoubleSide;n.castShadow=false}});
+  o.visible=false;loaded[k]=o;frog.add(o);
+  setStage(stage);
+},undefined,()=>{/* file not there yet: placeholder stays */}));
+// ---- state
+let L='ar',stage=0,selected=null,cut=0;
+const TXT={
+ ar:{hint:['اسحب المشرط على الخط الوسيط','اسحب المشرط على خط العضلات','اضغط على عضو لاسمه'],stage:['الجلد','العضلات','التجويف'],reset:'إعادة',tip:'؟',credit:'النموذج الحقيقي من سلسلة Bill Ryerson (CC BY) — معاينة بهيكل تجريبي مؤقت'},
+ en:{hint:['Drag the scalpel along the midline','Drag along the muscle line','Tap an organ for its name'],stage:['Skin','Muscles','Cavity'],reset:'Reset',tip:'?',credit:'Real scan series by Bill Ryerson (CC BY) — preview running on placeholder geometry'}
+};
+function setStage(n){
+  stage=n;
+  [0,1,2].forEach(i=>document.getElementById('s'+i).classList.toggle('on',i===n));
+  const real=k=>!!loaded[k];
+  skinL.visible=skinR.visible=(n===0&&!real('skin'));
+  bodyMuscle.visible=(n<2&&!real('muscles'));
+  cavity.visible=false;
+  if(real('skin'))loaded.skin.visible=(n===0);
+  if(real('muscles'))loaded.muscles.visible=(n===1);
+  if(real('cavity'))loaded.cavity.visible=(n===2);
+  line.visible=(n<2);
+  organs.forEach(o=>o.visible=(n>=2));
+  document.getElementById('hint').textContent=TXT[L].hint[Math.min(n,2)];
+  if(n===0){skinL.rotation.z=0;skinR.rotation.z=0}
+  selected=null;clearHighlight();
+  document.getElementById('name').textContent='';
+  cut=0;
+}
+function clearHighlight(){organs.forEach(o=>{o.material.emissive.setHex(0x000000);o.material.opacity=1;o.material.transparent=false})}
+function highlight(o){
+  organs.forEach(x=>{x.material.emissive.setHex(0x000000);x.material.transparent=(x!==o);x.material.opacity=(x===o?1:.12)});
+  o.material.emissive.setHex(0x442222);
+  document.getElementById('name').textContent=(L==='ar'?o.userData.ar:o.userData.en);
+}
+// ---- scalpel drag along the midline
+let dragging=false,lastY=0;window.__cut=0;
+const line=new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-.8,1.35),new THREE.Vector3(0,-.8,-1.15)]),
+  new THREE.LineDashedMaterial({color:0xff9d8a,dashSize:.14,gapSize:.1}));
+line.computeLineDistances();frog.add(line);
+line.visible=true;
+function projectToLine(e){
+  // map vertical drag on screen to progress along the cut line
+  const h=window.innerHeight||844;
+  return Math.max(0,Math.min(1,(e.clientY-h*0.34)/(h*0.36)));
+}
+cv.addEventListener('pointerdown',e=>{
+  if(stage>1)return;
+  dragging=true;lastY=e.clientY;
+  const sc=document.getElementById('scalpel');sc.style.display='block';sc.style.left=e.clientX+'px';sc.style.top=e.clientY+'px';
+});
+window.addEventListener('pointermove',e=>{
+  const sc=document.getElementById('scalpel');sc.style.left=e.clientX+'px';sc.style.top=e.clientY+'px';
+  if(!dragging||stage>1)return;
+  cut=Math.max(cut,projectToLine(e));window.__cut=cut;window.__drag=true;
+  if(stage===0){skinL.rotation.z=cut*0.55;skinR.rotation.z=-cut*0.55}
+  if(cut>0.92){dragging=false;document.getElementById('scalpel').style.display='none';setStage(stage+1)}
+});
+window.addEventListener('pointerup',()=>{dragging=false;document.getElementById('scalpel').style.display='none'});
+// ---- orbit + pick
+let rx=-0.95,ry=0,orb=false,px=0,py=0,moved=0;
+cv.addEventListener('pointerdown',e=>{orb=true;px=e.clientX;py=e.clientY;moved=0});
+window.addEventListener('pointermove',e=>{if(!orb)return;ry+=(e.clientX-px)*.008;rx+=(e.clientY-py)*.006;rx=Math.max(-.7,Math.min(.8,rx));moved+=Math.abs(e.clientX-px)+Math.abs(e.clientY-py);px=e.clientX;py=e.clientY});
+window.addEventListener('pointerup',e=>{
+  orb=false;
+  if(stage<2||moved>8)return;
+  const r=cv.getBoundingClientRect(),v2=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  const ray=new THREE.Raycaster();ray.setFromCamera(v2,cam);
+  const hit=ray.intersectObjects(organs.filter(o=>o.visible));
+  if(hit.length)highlight(hit[0].object);else{clearHighlight();document.getElementById('name').textContent=''}
+});
+// ---- ui
+document.getElementById('reset').onclick=()=>{setStage(0);rx=-0.95;ry=0};
+document.getElementById('lang').onclick=()=>{
+  L=(L==='ar')?'en':'ar';
+  document.documentElement.lang=L;document.documentElement.dir=(L==='ar')?'rtl':'ltr';
+  document.getElementById('lang').textContent=(L==='ar')?'English':'عربي';
+  document.getElementById('reset').textContent=TXT[L].reset;
+  document.getElementById('tip').textContent=TXT[L].tip;
+  document.getElementById('credit').textContent=TXT[L].credit;
+  document.getElementById('s0').textContent=TXT[L].stage[0];
+  document.getElementById('s1').textContent=TXT[L].stage[1];
+  document.getElementById('s2').textContent=TXT[L].stage[2];
+  document.getElementById('hint').textContent=TXT[L].hint[Math.min(stage,2)];
+  document.getElementById('name').textContent=selected?(L==='ar'?selected.userData.ar:selected.userData.en):'';
+};
+document.getElementById('tip').onclick=()=>{
+  alert(L==='ar'?'اسحب المشرط من فوق لتحت على الخط الأحمر لتفتح الجلد، وبعدها خط العضلات، وفي الآخر اضغط على أي عضو.':'Drag the scalpel top to bottom along the red line to open the skin, then the muscle line, then tap any organ.');
+};
+// ---- loop
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+setStage(0);
+(function loop(){requestAnimationFrame(loop);frog.rotation.set(rx,ry,0);R.render(S,cam)})();
+</script>
+</body>
+</html>
