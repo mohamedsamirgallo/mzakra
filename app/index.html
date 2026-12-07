@@ -5679,6 +5679,135 @@ var _ri=render;render=function(){try{if(typeof getSB==="function"&&getSB()&&S.na
  A.innerHTML=h;window.scrollTo(0,0);return}}catch(e){}return _ri.apply(this,arguments)};
 ACT.intro90=function(){S.intro90=1;S.introSeen=1;save();view="home";ctx={};render();window.scrollTo(0,0)};
 /* instant sync when the net returns */
+/* ===== referrals, leaderboard, device token ===== */
+var SBU2="https://fszbnbsfhofanooaactc.supabase.co", SBK2="sb_publishable_FGgk_WZUUCFyNlW15QnCIA_HLpYOpwP";
+var ACCT={loaded:0,ref_code:"",ref_count:0,unlocked:false,theme:"default",device_bound:false};
+var DEVM={state:"?",msg:""}, BORD={period:"week",rows:null,err:"",busy:0}, THMSG="", REFMSG="";
+function _sess(){try{return JSON.parse(localStorage.getItem("study.sb"))}catch(e){return null}}
+function _sessSave(n){try{localStorage.setItem("study.sb",JSON.stringify(n))}catch(e){}}
+function _tok(){
+  var s=_sess(); if(!s||!s.at) return Promise.reject("no");
+  if(s.exp&&s.exp-6e4>Date.now()) return Promise.resolve(s.at);
+  return fetch(SBU2+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SBK2,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:s.rt})}).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.access_token){throw "auth"}
+    var n={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)*1000),uid:(j.user&&j.user.id)||s.uid,email:(j.user&&j.user.email)||s.email};
+    _sessSave(n);return n.at;
+  });
+}
+function _rpc(name,body){
+  return _tok().then(function(t){
+    return fetch(SBU2+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:SBK2,"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body||{})}).then(function(r){
+      return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok){throw (j&&(j.message||j.msg))||("http"+r.status)}return j});
+    });
+  });
+}
+function _devTok(){
+  var t=null;try{t=localStorage.getItem("study.dev")}catch(e){}
+  if(!t){try{var a=new Uint8Array(16);crypto.getRandomValues(a);t=Array.prototype.map.call(a,function(b){return("0"+b.toString(16)).slice(-2)}).join("");localStorage.setItem("study.dev",t)}catch(e){t="none"}}
+  return t;
+}
+function _sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+function bindDevice(){
+  if(!_sess()) return Promise.resolve();
+  return _sha(_devTok()).then(function(h){return _rpc("device_bind",{p_hash:h,p_platform:(/Android/i.test(navigator.userAgent)?"android":"web")})}).then(function(j){
+    if(j&&j.ok){DEVM.state="ok";DEVM.msg=""}
+    else{DEVM.state=(j&&j.err)||"err";DEVM.msg=(j&&j.err==="device_taken")?"الحساب ده مربوط بجهاز تاني. كلم دكتور محمد لو محتاج تنقله.":""}
+  }).catch(function(){DEVM.state="err"});
+}
+function loadAcct(){
+  if(!_sess()) return Promise.resolve();
+  return _rpc("my_profile",{}).then(function(j){
+    if(!j) return;
+    ACCT.loaded=1;ACCT.ref_code=j.ref_code||"";ACCT.ref_count=j.ref_count||0;ACCT.unlocked=!!j.themes_unlocked;ACCT.theme=j.theme||"default";ACCT.device_bound=!!j.device_bound;
+    if(j.theme&&j.theme!=="default"&&window.__thApply){try{window.__thApply(j.theme)}catch(e){}}
+  }).catch(function(){});
+}
+function loadBoard(){
+  BORD.busy=1;
+  return _rpc("board",{p_period:BORD.period}).then(function(j){BORD.rows=Array.isArray(j)?j:[];BORD.err=""})
+    .catch(function(){BORD.rows=[];BORD.err="مش عارف أجيب المتصدرين دلوقتي. اتأكد من النت"})
+    .then(function(){BORD.busy=0;if(view==="board")render()});
+}
+V.ref=function(){
+  var h='<div class="card"><h2 style="margin:0 0 6px">🎁 كود الإحالة</h2>';
+  if(!_sess()) return h+'<p>سجّل دخول الأول عشان يبقى ليك كود.</p><button class="btn" data-a="go" data-x="acct">تسجيل الدخول</button></div>';
+  if(!ACCT.loaded){loadAcct().then(function(){if(view==="ref")render()});return h+'<p>بنحمّل بياناتك…</p></div>'}
+  h+='<div style="font-size:13px;color:var(--mut);margin-bottom:6px">ابعت الكود ده لأصحابك. كل صاحب يسجل بيه بيتحسب لك.</div>'+
+     '<div style="text-align:center;font-size:30px;font-weight:900;letter-spacing:4px;direction:ltr;padding:8px 0">'+esc(ACCT.ref_code)+'</div>'+
+     '<button class="btn" data-a="refcopy">انسخ الكود</button>'+
+     '<button class="btn alt" data-a="refshare">ابعته واتساب</button>'+
+     '<div style="margin-top:12px;font-weight:800">أصحابك: '+ACCT.ref_count+' من 5</div>'+
+     '<div style="height:10px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 10px"><div style="height:100%;width:'+Math.min(100,ACCT.ref_count*20)+'%;background:var(--b)"></div></div>'+
+     (ACCT.unlocked?'<p>🎉 فتحت الثيمات الإبداعية (ليلي، صحرا، سما).</p>':'<p>لما توصل 5 أصحاب، الثيمات الإبداعية بتتفتح.</p>')+
+     '<div style="font-size:13px;color:var(--mut);margin-top:10px">عندك كود من صاحبك؟ اكتبه هنا (مرة واحدة بس)</div>'+
+     '<input id="refin" placeholder="كود الصاحب" maxlength="10" dir="ltr" style="text-align:center;letter-spacing:3px">'+
+     '<button class="btn alt" data-a="refgo">سجّل الكود</button>'+
+     (REFMSG?'<div style="font-size:13px;margin-top:8px">'+REFMSG+'</div>':'')+'</div>';
+  return h;
+};
+V.board=function(){
+  var tabs=[["week","الأسبوع"],["month","الشهر"],["all","كل الوقت"]];
+  var h='<div class="card"><h2 style="margin:0 0 8px">🏆 المتصدرين</h2>'+
+    '<div style="display:flex;gap:6px;margin-bottom:10px">'+tabs.map(function(t){return '<button class="btn sm'+(BORD.period===t[0]?"":" alt")+'" style="flex:1" data-a="bper" data-x="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>';
+  if(!_sess()) return h+'<p>سجّل دخول عشان تشوف ترتيبك.</p><button class="btn" data-a="go" data-x="acct">تسجيل الدخول</button></div>';
+  if(!BORD.rows){if(!BORD.busy)loadBoard();return h+'<p>بنجيب الترتيب…</p></div>'}
+  if(BORD.err) return h+'<p>'+BORD.err+'</p></div>';
+  if(!BORD.rows.length) return h+'<p>مفيش نقاط متسجلة في الفترة دي لسه.</p></div>';
+  BORD.rows.forEach(function(r,i){
+    var medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
+    h+='<div style="display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)"><b style="width:34px;text-align:center">'+medal+'</b><span style="flex:1;font-weight:700">'+esc(r.name||"طالب")+'</span><span style="color:var(--mut);font-size:13px">'+r.pts+' نقطة</span></div>';
+  });
+  return h+'</div>';
+};
+ACT.bper=function(el){var p=el&&el.dataset?el.dataset.x:"week";if(p===BORD.period&&BORD.rows)return;BORD.period=p;BORD.rows=null;render();loadBoard()};
+ACT.refgo=function(){
+  var e=document.getElementById("refin"),c=((e&&e.value)||"").trim().toUpperCase();
+  if(!c){REFMSG="اكتب الكود";render();return}
+  REFMSG="بنتحقق…";render();
+  _rpc("redeem_ref",{p_code:c}).then(function(j){
+    if(j&&j.ok){REFMSG="تمام ✅ اتسجل الكود";ACCT.loaded=0}
+    else{var m={not_found:"الكود غلط",self:"ده كودك انت",already:"انت مسجل كود قبل كده",bad_code:"الكود غلط"};REFMSG=m[(j&&j.err)||""]||"مقدرناش نسجله"}
+    return loadAcct();
+  }).catch(function(){REFMSG="مش عارف أسجله دلوقتي. اتأكد من النت"}).then(function(){if(view==="ref")render()});
+};
+ACT.refcopy=function(){
+  var c=ACCT.ref_code||"";if(!c)return;
+  function ok(){REFMSG="اتنسخ ✅";if(view==="ref")render()}
+  function fb(){REFMSG="الكود: "+c;if(view==="ref")render()}
+  try{navigator.clipboard.writeText(c).then(ok,fb)}catch(e){fb()}
+};
+ACT.refshare=function(){
+  var c=ACCT.ref_code||"";if(!c)return;
+  var t="سجل في تطبيق مذاكرة بكودي: "+c+" — https://mohamedsamirgallo.github.io/mzakra/";
+  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
+};
+ACT.th=function(el){
+  var id=el&&el.dataset?el.dataset.x:"",t=null,i;
+  for(i=0;i<THEMES.length;i++) if(THEMES[i][0]===id) t=THEMES[i];
+  if(!t) return;
+  if(t[3]===1&&!ACCT.unlocked){THMSG="الشكل ده بيتفتح لما 5 أصحاب يسجلوا بكودك ("+ACCT.ref_count+"/5)";render();return}
+  THMSG="";
+  if(window.__thApply) window.__thApply(id);
+  if(_sess()){_rpc("set_theme",{p_theme:id}).then(function(j){
+    if(j&&j.ok===false){THMSG="الشكل ده لسه مقفول";if(window.__thApply)window.__thApply(ACCT.theme||"default");if(view==="settings")render()}
+  }).catch(function(){})}
+  render();
+};
+var _vset=V.settings;
+V.settings=function(){
+  var h=_vset.apply(this,arguments);
+  var st=DEVM.state==="ok"?"الجهاز مربوط بالحساب ✅":(DEVM.state==="device_taken"?"⛔ "+DEVM.msg:(_sess()?"لسه بنربط الجهاز…":"محتاج تسجيل دخول عشان النقاط والإحالات"));
+  h+='<div class="card"><div style="font-weight:800;margin-bottom:6px">حسابك</div>'+
+     '<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">'+st+'</div>'+
+     '<button class="btn alt" data-a="go" data-x="ref">🎁 كود الإحالة ('+(ACCT.loaded?ACCT.ref_count:0)+'/5)</button>'+
+     '<button class="btn alt" data-a="go" data-x="board">🏆 المتصدرين</button>'+
+     (THMSG?'<div style="font-size:13px;margin-top:8px">'+THMSG+'</div>':'')+'</div>';
+  return h;
+};
+function _bootAcct(){if(!_sess())return;loadAcct().then(function(){bindDevice();if(view==="settings"||view==="ref")render()})}
+["aclogin","acsignup","acverify","acreset"].forEach(function(k){var f=ACT[k];if(typeof f!=="function")return;ACT[k]=function(el){var r=f.apply(this,arguments);setTimeout(_bootAcct,1500);return r}});
+setTimeout(_bootAcct,600);
+
 window.addEventListener("online",function(){try{if(window.xTickX)window.xTickX(true)}catch(e){}});
 try{window.__thApply&&render()}catch(e){}
 })();</script>
