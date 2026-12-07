@@ -5602,6 +5602,50 @@ body[data-th="default"] .mzbars i{background:linear-gradient(180deg,#46ad9f,#2a8
 .mzfoot{text-align:center;color:var(--mzm);font-size:12.5px;margin:18px 0 6px}
 .mzback{width:42px;height:42px}
 </style>
+/* ===== chemistry lessons: chapters grouped from existing cards ===== */
+function chemLessons(){
+  var out=[],map={},i;
+  (window.CHEM_CARDS||[]).forEach(function(c,ix){
+    var sec=(c&&c[3])||"Other";
+    if(!map[sec]){map[sec]={ch:sec,t:sec,idx:[]};out.push(map[sec])}
+    map[sec].idx.push(ix);
+  });
+  var res=[];i=0;
+  while(i<out.length){
+    var l={ch:out[i].ch,t:out[i].t,idx:out[i].idx.slice()};
+    while(l.idx.length<3&&i+1<out.length){i++;l.idx=l.idx.concat(out[i].idx);l.t=l.t+" · "+out[i].t}
+    res.push(l);i++;
+  }
+  return res;
+}
+window.__CHEM_LESSONS=chemLessons;
+V.chemL=function(){
+  var L=chemLessons(),h='<div class="card"><h1>كيمياء عامة · دروس</h1><p style="font-size:12.5px;color:var(--mut);margin:4px 0 10px">كل فصل درس مستقل بكروته، بنفس ترتيب الكتاب.</p>';
+  L.forEach(function(l,i){h+='<button class="btn sm alt" data-a="chemLes" data-x="'+i+'" style="text-align:right">'+esc(l.t)+' · '+l.idx.length+' كارت</button>'});
+  return h+'</div>';
+};
+ACT.chemL=function(){go('chemL',{})};
+ACT.chemLes=function(e){go('chemLes',{l:+e.dataset.x})};
+V.chemLes=function(){
+  var L=chemLessons(),l=L[ctx.l]||L[0];
+  var h='<div class="card"><div class="row"><button class="btn sm alt" data-a="chemL">رجوع للدروس</button></div><h2 dir="ltr" style="text-align:left">'+esc(l.t)+'</h2><p style="font-size:12.5px;color:var(--mut)">'+l.idx.length+' كارت</p></div>';
+  l.idx.forEach(function(ix,k){
+    var c=CHEM_CARDS[ix];
+    h+='<div class="card"><p dir="ltr"><span class="chip">'+esc(l.t)+' · '+(k+1)+'/'+l.idx.length+'</span></p>'+cardHtml(c)+'</div>';
+  });
+  return h;
+};
+var _st4=V.study;
+V.study=function(){
+  var h=_st4.apply(this,arguments);
+  try{
+    if(h.indexOf('data-a="notes" data-x="chem"')>=0){
+      h=h.replace('data-a="notes" data-x="chem">ملخص المادة</button>','data-a="notes" data-x="chem">ملخص المادة</button><button class="btn sm" data-a="chemL" style="grid-column:1/-1">📘 دروس الكيمياء · '+chemLessons().length+' درس</button>');
+    }
+  }catch(e){}
+  return h;
+};
+
 <script>/*MZ90*/(function(){
 var P={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',book:'<path d="M3 5a1 1 0 0 1 1-1h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H3zM21 5a1 1 0 0 0-1-1h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',leaf:'<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15zM5 19l8-8"/>',flask:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/>',atom:'<ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.4"/>',paw:'<circle cx="6.5" cy="10" r="1.8"/><circle cx="17.5" cy="10" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.5 1.5 2 3 1.5l2-.5 2 .5c1.5.5 3 0 3-1.5 0-2.5-2-5.5-5-5.5z"/>',sigma:'<path d="M18 5H6l6 7-6 7h12"/>',play:'<path d="M7 4.5v15l13-7.5z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',list:'<path d="M4 6h16M4 12h10M4 18h7"/>',cards:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',doc:'<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6"/>',head:'<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/>',shapes:'<path d="M12 3L3 19h18zM9 13h6"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>',flame:'<path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',chev:'<path d="M15 6l-6 6 6 6"/>',pen:'<path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/>',film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/>'};
 function ic(n,s){return '<svg viewBox="0 0 24 24"'+(s?' style="'+s+'"':'')+'>'+(P[n]||P.book)+'</svg>'}
@@ -5807,49 +5851,6 @@ V.settings=function(){
 function _bootAcct(){if(!_sess())return;loadAcct().then(function(){bindDevice();if(view==="settings"||view==="ref")render()})}
 ["aclogin","acsignup","acverify","acreset"].forEach(function(k){var f=ACT[k];if(typeof f!=="function")return;ACT[k]=function(el){var r=f.apply(this,arguments);setTimeout(_bootAcct,1500);return r}});
 setTimeout(_bootAcct,600);
-/* ===== chemistry lessons: chapters grouped from existing cards ===== */
-function chemLessons(){
-  var out=[],map={},i;
-  (window.CHEM_CARDS||[]).forEach(function(c,ix){
-    var sec=(c&&c[3])||"Other";
-    if(!map[sec]){map[sec]={ch:sec,t:sec,idx:[]};out.push(map[sec])}
-    map[sec].idx.push(ix);
-  });
-  var res=[];i=0;
-  while(i<out.length){
-    var l={ch:out[i].ch,t:out[i].t,idx:out[i].idx.slice()};
-    while(l.idx.length<3&&i+1<out.length){i++;l.idx=l.idx.concat(out[i].idx);l.t=l.t+" · "+out[i].t}
-    res.push(l);i++;
-  }
-  return res;
-}
-window.__CHEM_LESSONS=chemLessons;
-V.chemL=function(){
-  var L=chemLessons(),h='<div class="card"><h1>كيمياء عامة · دروس</h1><p style="font-size:12.5px;color:var(--mut);margin:4px 0 10px">كل فصل درس مستقل بكروته، بنفس ترتيب الكتاب.</p>';
-  L.forEach(function(l,i){h+='<button class="btn sm alt" data-a="chemLes" data-x="'+i+'" style="text-align:right">'+esc(l.t)+' · '+l.idx.length+' كارت</button>'});
-  return h+'</div>';
-};
-ACT.chemL=function(){go('chemL',{})};
-ACT.chemLes=function(e){go('chemLes',{l:+e.dataset.x})};
-V.chemLes=function(){
-  var L=chemLessons(),l=L[ctx.l]||L[0];
-  var h='<div class="card"><div class="row"><button class="btn sm alt" data-a="chemL">رجوع للدروس</button></div><h2 dir="ltr" style="text-align:left">'+esc(l.t)+'</h2><p style="font-size:12.5px;color:var(--mut)">'+l.idx.length+' كارت</p></div>';
-  l.idx.forEach(function(ix,k){
-    var c=CHEM_CARDS[ix];
-    h+='<div class="card"><p dir="ltr"><span class="chip">'+esc(l.t)+' · '+(k+1)+'/'+l.idx.length+'</span></p>'+cardHtml(c)+'</div>';
-  });
-  return h;
-};
-var _st4=V.study;
-V.study=function(){
-  var h=_st4.apply(this,arguments);
-  try{
-    if(h.indexOf('data-a="notes" data-x="chem"')>=0){
-      h=h.replace('data-a="notes" data-x="chem">ملخص المادة</button>','data-a="notes" data-x="chem">ملخص المادة</button><button class="btn sm" data-a="chemL" style="grid-column:1/-1">📘 دروس الكيمياء · '+chemLessons().length+' درس</button>');
-    }
-  }catch(e){}
-  return h;
-};
 
 
 window.addEventListener("online",function(){try{if(window.xTickX)window.xTickX(true)}catch(e){}});
