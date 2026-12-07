@@ -5853,6 +5853,19 @@ function _bootAcct(){if(!_sess())return;loadAcct().then(function(){bindDevice();
 setTimeout(_bootAcct,600);
 
 
+/*CHEMUI*/(function(){
+  if(typeof V==="undefined"||!V.subj) return;
+  var _subj=V.subj;
+  V.subj=function(){
+    var h=_subj.apply(this,arguments);
+    try{
+      if(typeof ctx!=="undefined"&&ctx&&ctx.sid==="chem"&&typeof chemLessons==="function"){
+        h+='<div class="card"><button class="btn" data-a="chemL" style="width:100%">📘 دروس الكيمياء · '+chemLessons().length+' درس</button></div>';
+      }
+    }catch(e){}
+    return h;
+  };
+})();
 window.addEventListener("online",function(){try{if(window.xTickX)window.xTickX(true)}catch(e){}});
 try{window.__thApply&&render()}catch(e){}
 })();</script>
