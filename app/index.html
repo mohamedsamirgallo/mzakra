@@ -5807,6 +5807,50 @@ V.settings=function(){
 function _bootAcct(){if(!_sess())return;loadAcct().then(function(){bindDevice();if(view==="settings"||view==="ref")render()})}
 ["aclogin","acsignup","acverify","acreset"].forEach(function(k){var f=ACT[k];if(typeof f!=="function")return;ACT[k]=function(el){var r=f.apply(this,arguments);setTimeout(_bootAcct,1500);return r}});
 setTimeout(_bootAcct,600);
+/* ===== chemistry lessons: chapters grouped from existing cards ===== */
+function chemLessons(){
+  var out=[],map={},i;
+  (window.CHEM_CARDS||[]).forEach(function(c,ix){
+    var sec=(c&&c[3])||"Other";
+    if(!map[sec]){map[sec]={ch:sec,t:sec,idx:[]};out.push(map[sec])}
+    map[sec].idx.push(ix);
+  });
+  var res=[];i=0;
+  while(i<out.length){
+    var l={ch:out[i].ch,t:out[i].t,idx:out[i].idx.slice()};
+    while(l.idx.length<3&&i+1<out.length){i++;l.idx=l.idx.concat(out[i].idx);l.t=l.t+" · "+out[i].t}
+    res.push(l);i++;
+  }
+  return res;
+}
+window.__CHEM_LESSONS=chemLessons;
+V.chemL=function(){
+  var L=chemLessons(),h='<div class="card"><h1>كيمياء عامة · دروس</h1><p style="font-size:12.5px;color:var(--mut);margin:4px 0 10px">كل فصل درس مستقل بكروته، بنفس ترتيب الكتاب.</p>';
+  L.forEach(function(l,i){h+='<button class="btn sm alt" data-a="chemLes" data-x="'+i+'" style="text-align:right">'+esc(l.t)+' · '+l.idx.length+' كارت</button>'});
+  return h+'</div>';
+};
+ACT.chemL=function(){go('chemL',{})};
+ACT.chemLes=function(e){go('chemLes',{l:+e.dataset.x})};
+V.chemLes=function(){
+  var L=chemLessons(),l=L[ctx.l]||L[0];
+  var h='<div class="card"><div class="row"><button class="btn sm alt" data-a="chemL">رجوع للدروس</button></div><h2 dir="ltr" style="text-align:left">'+esc(l.t)+'</h2><p style="font-size:12.5px;color:var(--mut)">'+l.idx.length+' كارت</p></div>';
+  l.idx.forEach(function(ix,k){
+    var c=CHEM_CARDS[ix];
+    h+='<div class="card"><p dir="ltr"><span class="chip">'+esc(l.t)+' · '+(k+1)+'/'+l.idx.length+'</span></p>'+cardHtml(c)+'</div>';
+  });
+  return h;
+};
+var _st4=V.study;
+V.study=function(){
+  var h=_st4.apply(this,arguments);
+  try{
+    if(h.indexOf('data-a="notes" data-x="chem"')>=0){
+      h=h.replace('data-a="notes" data-x="chem">ملخص المادة</button>','data-a="notes" data-x="chem">ملخص المادة</button><button class="btn sm" data-a="chemL" style="grid-column:1/-1">📘 دروس الكيمياء · '+chemLessons().length+' درس</button>');
+    }
+  }catch(e){}
+  return h;
+};
+
 
 window.addEventListener("online",function(){try{if(window.xTickX)window.xTickX(true)}catch(e){}});
 try{window.__thApply&&render()}catch(e){}
