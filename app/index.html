@@ -5782,10 +5782,10 @@ ACT.refshare=function(){
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
 };
 ACT.th=function(el){
-  var id=el&&el.dataset?el.dataset.x:"",t=null,i;
-  for(i=0;i<THEMES.length;i++) if(THEMES[i][0]===id) t=THEMES[i];
-  if(!t) return;
-  if(t[3]===1&&!ACCT.unlocked){THMSG="الشكل ده بيتفتح لما 5 أصحاب يسجلوا بكودك ("+ACCT.ref_count+"/5)";render();return}
+  var id=el&&el.dataset?el.dataset.x:"";
+  var OKT=["default","pink","blue","night","sunset","sky"], LOK=["night","sunset","sky"];
+  if(OKT.indexOf(id)<0) return;
+  if(LOK.indexOf(id)>=0&&!ACCT.unlocked){THMSG="الشكل ده بيتفتح لما 5 أصحاب يسجلوا بكودك ("+ACCT.ref_count+"/5)";render();return}
   THMSG="";
   if(window.__thApply) window.__thApply(id);
   if(_sess()){_rpc("set_theme",{p_theme:id}).then(function(j){
