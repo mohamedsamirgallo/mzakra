@@ -4366,7 +4366,7 @@ var _go=go;go=function(v,c){stopAu();return _go(v,c)};
 function LS(i){return MATH_LESSONS[i]}
 V.mlist=function(){var h='<div class="card"><h1>رياضيات عامة · دروس</h1>',ch='';MATH_LESSONS.forEach(function(l,i){if(l.ch!==ch){ch=l.ch;h+='<h2 dir="ltr" style="text-align:left">'+esc(ch)+'</h2>'}h+='<button class="btn sm alt" data-a="mles" data-x="'+i+'">'+esc(l.id+'  '+l.t)+'</button>'});return h+'</div>'};
 V.mles=function(){var l=LS(ctx.l),h='<div class="card"><h2 dir="ltr" style="text-align:left">'+esc(l.id+'  '+l.t)+'</h2>'+l.svg;
- if(APKMODE&&CUES[l.id])h+='<button class="btn" data-a="mplay">🎬 شغّل الدرس بالصوت والرسم · Play lesson</button>';else if(APKMODE&&l.aud)h+='<button class="btn" data-a="aud" data-x="'+esc(l.aud)+'">▶ اسمع الشرح · Play audio</button>';
+ if(APKMODE&&CUES[l.id])h+='<button class="btn" data-a="mplay">🎬 شغّل الدرس بالصوت والرسم · Play lesson</button>';else if(l.aud)h+='<button class="btn" data-a="aud" data-x="'+esc(l.aud)+'">▶ اسمع الشرح · Play audio</button>';
  l.intro.forEach(function(p){h+='<div class="card"><div class="bi en">'+hl(p[0])+'</div><div class="bi ar">'+hlA(p[1])+'</div></div>'});
  l.ex.forEach(function(e,k){h+='<div class="card"><div class="exh">'+esc('Example '+(k+1)+': ')+esc(e[0])+'</div>';e[1].forEach(function(s,n){h+='<div class="stp"><div class="mt">'+(n+1)+'. '+hl(s[0])+'</div><div class="sa">'+esc(s[1])+'</div></div>'});h+='</div>'});
  h+='<h2>أجزاء الدرس · أسئلة كل جزء</h2>';l.parts.forEach(function(p,k){var n=MATH_QS.filter(function(q){return q.y===l.id+' | '+p.split(' · ').pop()}).length;h+='<button class="btn sm" data-a="mpart" data-x="'+ctx.l+'.'+k+'">'+esc(p)+' ('+n+')</button>'});
